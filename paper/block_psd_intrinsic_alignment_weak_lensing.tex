@@ -1,0 +1,669 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{3em}
+\tolerance=800
+
+\title[Cosmic clumpiness without galaxy models]{Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave}
+\author{Dave Goel}
+\subjclass[2020]{Primary 85A40; Secondary 90C22, 62P35, 60G60}
+\keywords{weak gravitational lensing, intrinsic alignments, galaxy bias, semidefinite programming, cosmic shear, $S_8$ tension}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Weak-lensing surveys infer a matter-clustering amplitude $S_8$ that lies $2$--$3\sigma$ below the value inferred from the cosmic microwave background (CMB), but these analyses model galaxy intrinsic alignments (IA) and galaxy bias with low-dimensional parametric templates. We ask which constraints on the matter-power amplitude survive, at a fixed background expansion history, when every parametric IA and bias model is dropped and only positive semidefiniteness (PSD) of the three-dimensional matter--IA--galaxy cross-spectral matrices is imposed. We prove five theorems. Zero-IA cosmic shear forms a closed, pointed convex cone that contains the predictions of every nonnegative matter power spectrum on the analyzed radial range, including arbitrary baryonic feedback, and its finite polyhedral inner approximations yield Farkas-type test statistics with Gaussian concentration bounds. Fixed-template profiles in the matter-power amplitude $A$ are convex semidefinite programs: $2\times 2$ blocks for cosmic shear, with a closed-form dual and, for noiseless pure-shear data under an explicit pointedness hypothesis, quartic local and quadratic global loss walls; and $3\times 3$ blocks for joint shear, galaxy--galaxy lensing and clustering ($3\times 2$pt), where opposing Cauchy--Schwarz constraints pinch the amplitude under strict lens--source separation and IA-free CMB lensing adds exact lower bounds. The PSD structure persists on the curved sky without the Limber approximation, and in disjoint tomographic bins the foreground IA contamination of the cross-bin spectra has rank at most $2B-3$ at each multipole, however it varies in redshift. Applied to DES Y3, KiDS-1000, HSC Y1 and DES Y1 data with matched Monte Carlo calibration, the nonparametric $3\times 2$pt program narrows the DES Y3 $95\%$ reference-threshold region for the linear amplitude proxy $S_{8,\mathrm{lin}}$ from $[0.525, 0.821]$ (cosmic shear alone) to $[0.772, 0.816]$, a factor of $6.8$. We also find that the KiDS-1000 covariance in a public reanalysis archive is rank-deficient (rank $135$ of $270$) and replace it with the full-rank official release. To the extent permitted by Lean 4 (Mathlib), the five theorems are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Mathematical results from Theorems 1--5 are verified in Lean 4, including positivity in (3.8) on finite radial grids; display (3.2) uses Gaussian concentration for Lipschitz functions (Borell 1975; Tsirelson, Ibragimov and Sudakov 1976). The physical construction of the spectra and the extended-Limber rate lie outside the formalization. The Lean statements were checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/tree/v1/lean}}
+
+\section{Introduction}
+
+\subsection{\texorpdfstring{The Weak-Lensing \(S_8\) Tension and the Intrinsic-Alignment Bottleneck}{The Weak-Lensing S\_8 Tension and the Intrinsic-Alignment Bottleneck}}
+
+Precision cosmic-shear and galaxy--galaxy lensing measurements across Stage-III imaging surveys---the Dark Energy Survey Year 1 and Year 3 analyses (DES Y1, Troxel et al.~2018; DES Y3, Amon et al.~2022; Secco et al.~2022; Abbott et al.~2022), the Kilo-Degree Survey (KiDS-1000, Asgari et al.~2021; Heymans et al.~2021), and the Subaru Hyper Suprime-Cam survey (HSC Y1, Hikage et al.~2019; HSC Y3, Li et al.~2023; Dalal et al.~2023)---together with joint catalogue-level reanalyses (DES \& KiDS Collaborations 2023; Longley et al.~2023) and Year 6 methodology frameworks (DES Collaboration 2026) report a low-redshift clustering amplitude \(S_8 \equiv \sigma_8\sqrt{\Omega_m/0.3} \approx 0.76\text{--}0.79\) sitting \(2\text{--}3\sigma\) below primary Planck 2018 CMB anisotropies (\(S_8 = 0.832 \pm 0.013\), Planck Collaboration 2020).
+
+The leading astrophysical systematic capable of depressing apparent weak-lensing power without altering early-universe physics is \emph{galaxy intrinsic alignment (IA)} (Hirata \& Seljak 2004; Troxel \& Ishak 2015). Tidal fields align foreground galaxy shapes with surrounding dark-matter structures, adding an intrinsic--intrinsic auto-correlation (\(II\)) and a negative gravitational--intrinsic cross-correlation (\(GI\)) to the observed E-mode shear spectrum:
+\[\mathbf{C}_\ell^{E,\mathrm{obs}} = \mathbf{C}_\ell^{GG} + \mathbf{C}_\ell^{GI} + \mathbf{C}_\ell^{II,E}.\]
+Standard survey pipelines parameterize IA using low-dimensional templates---most commonly the two-parameter Nonlinear Alignment model (NLA; Bridle \& King 2007) or the five-parameter Tidal Alignment and Tidal Torquing model (TATT; Blazek et al.~2019)---and model lens galaxy clustering in \(3\times 2\mathrm{pt}\) via parametric bias functions \(b_a(z)\). Switching IA models alone shifts inferred \(S_8\) by \(0.5\text{--}1.5\sigma\) on real data (Secco et al.~2022; DES \& KiDS Collaborations 2023). As Stage-IV surveys (Euclid and Vera C. Rubin LSST) begin operations, a sharp model-independent question arises:
+
+\begin{quote}
+At fixed background expansion history \(H(z)\) and shared 3D tracer fields, what constraints on matter-clustering amplitude survive if \emph{all} parametric IA models (NLA, TATT, halo models) and \emph{all} parametric galaxy-bias models are discarded, enforcing \emph{only} exact statistical positive semidefiniteness of the three-dimensional matter--IA--galaxy cross-spectral density matrices?
+\end{quote}
+
+\subsection{Main Results}
+
+We prove five exact theorems. First, at fixed \(H(z)\), continuum zero-IA tomographic cosmic shear forms a closed, pointed convex cone \(\mathcal{K}_{GG}\) invariant to arbitrary nonnegative \(P_{\delta\delta}(k,z) \ge 0\) (including arbitrary growth modifications, massive neutrinos, and baryonic feedback), with finitely generated polyhedral inner approximations \(\widetilde{\mathcal{K}}_{\mathcal{B}}\), globally well-defined polar-ball Farkas--Moreau dual witnesses, and Borell--TIS concentration bounds (Theorem 1). Second, we cast fixed-template nonparametric cosmic shear---parameterized by matter-power template amplitude \(A := P_{\delta\delta}/P_{\delta\delta}^{\mathrm{Planck}}\) and linear proxy \(S_{8,\mathrm{lin}} := \sqrt{A}\,S_8^{\mathrm{Planck}}\)---as a globally convex \(2\times 2\) block-PSD semidefinite program (SDP) with explicit parity-protected B-modes \(P_{II}^B \ge 0\), derive an exact closed-form rotated-second-order-cone dual lower bound, and prove that under an explicit active-support and projected auto-cone pointedness condition \((\mathbf{H}_{\mathrm{pt}})\) the quadratic Cauchy--Schwarz constraint \(P_{II}^E \ge P_{\delta I}^2/P_{\delta\delta}\) erects a quartic loss wall \(\Omega((\delta A)^4/A^2)\) locally and \(\Omega(A^2)\) globally even under worst-case linear tangent degeneracy (Theorem 2). Third, we extend the SDP to \(3\times 3\) block-PSD matrices for joint galaxy clustering and weak lensing (\(3\times 2\mathrm{pt}\)) without parametric IA or galaxy-bias models, proving an opposing \emph{two-sided Cauchy--Schwarz pinch}---an asymptotic lower wall \(\liminf_{A\to 0^+}\chi^2_{3\times 3}(A) \ge \mathbf{y}_{\gamma_t}^\top\boldsymbol{\Sigma}_{\gamma_t}^{-1}\mathbf{y}_{\gamma_t}\) under strict foreground-lens/background-source separation and global clustering coercivity (including nonzero lens magnification) opposing the upper wall \(m_{12}^2 \le A m_{22}\)---and prove that IA-free CMB lensing (\(6\times 2\mathrm{pt}\)) adds exact Schur lower bounds without enlarging PSD matrix dimensions (Theorem 3). Fourth, we prove that unequal-time operator PSD preserves exact convex SDP structure in the curved-sky non-Limber regime (with exact inside-integral spin-2 lensing kernels), that continuum TATT models and finite-block PSD models each lie inside the continuum PSD cone (with rank-1 NLA on the boundary), and that fixed data-independent simple nulls admit exact rank-exchangeable Monte Carlo calibration under matched estimators (Theorem 4). Fifth, under the Limber and disjoint-bin (\(\sigma_z\to 0\)) limit, we establish foreground-IA overdetermination ranks: \(\le B-1\) (excess \(\ge \binom{B-1}{2}\) for \(B\ge 3\)) for piecewise-constant per-bin IA and \(\le 2B-3\) (excess \(\ge \binom{B-2}{2}\) for \(B\ge 4\)) for \emph{arbitrary continuous radial} \(P_{\delta I}(\ell,\chi)\), proving that, for matching angular data, geometric nulling vectors are dual-feasible in Theorem 2 (Theorem 5).
+
+Auditing four public Stage-III releases (DES Y3, KiDS-1000, HSC Y1, and DES Y1) with CAMB + HMCode-2020 cosmology, we identify and replace a rank-\(135/270\) quadrant-duplication corruption in a public KiDS-1000 SACC archive using the full-rank Leiden DR4 BlindC release, and apply exact diagonal congruence scaling to eliminate a \(10^{13}\) column-conditioning stall in \(3\times 2\mathrm{pt}\) SDPs. Across six fixed-\(A\) benchmark points and two best-fit primal witnesses, tolerance-verified numerical primal--dual checks agree to gaps \(\le 8.5\times 10^{-6}\) (platform-invariant KKT residuals \(\le 1.4\times 10^{-12}\), exact-dyadic GI stationarity residuals \(\le 2.2\times 10^{-14}\)). Shape-free \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) tests yield \(0/100\) false positives under extreme AGN feedback (\(\log_{10} T_{\mathrm{AGN}} = 8.3\)), whereas the fixed-template \(2\times 2\) SDP exhibits a noiseless shift \(\Delta S_{8,\mathrm{lin}} = -0.057\) (\(\Delta\chi^2 = 0.34 \ll q_{95} = 9.88\)), distinguishing cone-level from fixed-template baryonic sensitivity. Under \(100\%\) matched-design interior-point Monte Carlo calibration (\(N_{\mathrm{MC}} = 500\) per suite using identical ordinary solver calls on live and mock data), \(2\times 2\) cosmic shear shows heavily non-\(\chi_1^2\) tails (\(q_{95} = 9.88\) under strong NLA, \(A_{\mathrm{IA}}=+1.5\)), whereas the \(3\times 3\) \(3\times 2\mathrm{pt}\) pinch yields sharp near-\(\chi_1^2\) benchmark quantiles (\(q_{50}=0.33\), \(q_{95}=3.16\) bare; \(2.73\) with linearized shear nuisances). On official DES Y3 \(3\times 2\mathrm{pt}\) data, linearly interpolated reference-threshold \(95\%\) \(S_{8,\mathrm{lin}}\) regions compress \(6.76\times\) bare (\([0.7720, 0.8160]\) vs.~widened shear \([0.5246, 0.8213]\)) and \(6.82\times\) with linearized nuisances (\([0.7805, 0.8249]\) vs.~\([0.5216, 0.8247]\)); bare DES Y3 \(3\times 2\mathrm{pt}\) yields \(S_{8,\mathrm{lin}} = 0.7941\) (\(\Delta\chi^2 = 8.89\), matched \(p_{\mathrm{cal}} = 0.0040\) vs.~exact Planck \(A=1\)), while linearized photo-\(z\) and shear-calibration covariance with fixed MagLim magnification halves \(\Delta\chi^2\) to \(4.31\) (\(S_{8,\mathrm{lin}} = 0.8027\), \(p_{\mathrm{cal}} = 0.0180\)). Recomputing exact nonlinear CAMB + HMCode-2020 spectra varying \(A_s\) at fixed \(\Omega_m = 0.315\) across 10 true top-hat \(S_8\) values shifts the lowest sampled points upward to \(S_8 = 0.8010\) (\(\Delta\chi^2 = 6.76\) bare; parabolic \(0.804\)) and \(S_8 = 0.8096\) (\(\Delta\chi^2 = 2.96\) nuisances; parabolic \(0.811\)). Under block-diagonal common-\(A\) pooling of DES Y3, KiDS-1000, and HSC Y1 with free IA per survey, benchmark \(p_{\mathrm{cal}}\) values are \(0.0040\) (\(\Delta\chi^2=26.60\), shear), \(0.0020\) (\(\Delta\chi^2=17.85\), \(3\times 2\mathrm{pt}\) bare), and \(0.0040\) (\(\Delta\chi^2=12.14\), \(3\times 2\mathrm{pt}\) nuisances), pending sky-overlap excision. Restricted low-redshift (\(z \le 2.8\)) toy forecasts verify \(9.59\times\) (\(2.98\times\) over \(3\times 2\mathrm{pt}\)) \(\Delta\chi^2 \le 4\) compression from IA-free CMB lensing; exact inside-integral curved-sky non-Limber integrals verify PSD positivity and monotonic auto-spectrum convergence across \(\ell \in [2, 50]\); and direct Stage-IV profiling achieves \(1.187\times\) tighter \(\Delta\chi^2 \le 4\) width from coordinate-optimized 10-bin tomography.
+
+Section 2 fixes the physical setup and the block-PSD geometry, and Section 3 states and proves Theorems 1--5. Section 4 describes the data and the numerical method, Section 5 the controls and the matched Monte Carlo calibration, and Section 6 the four-survey audit. Section 7 presents the toy forecast, the non-Limber audit and the Stage-IV bin-design study, and Section 8 discusses scope boundaries and open problems.
+
+\subsection{Relation to Prior Work}
+
+The cross-correlation bound \(|r(k,z)| \le 1\) between galaxy overdensity, intrinsic ellipticity, and dark-matter density is classical in stochastic galaxy biasing (Dekel \& Lahav 1999) and weak-lensing cross-correlation studies. Our contribution beyond four established traditions is the \emph{global block-PSD semidefinite programming formulation} across joint tomographic spectra, its closed-form dual structure and conditional Cauchy--Schwarz wall theorems, and a matched-design finite-sample empirical audit across four Stage-III surveys:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Geometric IA Nulling and Boosting (Joachimi \& Schneider 2008, 2010).} Linear tomographic projections orthogonal to foreground \(n_i(\chi)\) remove \(GI\) independent of \(P(k)\), but discard \(\sim 80\text{--}85\%\) of cumulative signal-to-noise and degrade under photo-\(z\) scatter. Theorem 5 proves both the piecewise-constant and continuous-radial foreground-IA ranks and shows explicitly that, for matching angular data, geometric nulling vectors are dual-feasible in our SDP, whereas retaining full block-PSD coupling preserves high constraining power.
+\item
+  \textbf{Free-Function Fisher Marginalization (Joachimi \& Bridle 2010).} Combining cosmic shear, galaxy clustering, and cross-correlations with flexible \((k, z)\) IA and stochastic-bias grids in local Fisher matrices omits global \(2\times 2\) and \(3\times 3\) block-PSD feasibility (\(P_{II}^E \ge P_{\delta I}^2/P_{\delta\delta}\), \(\mathbf{M}_{3\times 3}\succeq 0\)). Without PSD positivity, unconstrained \(GI\) collapses cosmic-shear amplitude constraints completely (Theorem 2 Part 3a).
+\item
+  \textbf{Self-Calibration (Zhang 2010; Pedersen et al.~2026).} Pair-ordering self-calibration exploits foreground--background asymmetry via algebraic \(Q\)-scaling approximations that omit auto-bin couplings and lose IA-model independence under cosmic magnification. Our \(3\times 3\) block-PSD SDP incorporates all auto- and cross-spectra and lens magnification linearly without scaling approximations.
+\item
+  \textbf{Correlation-Function Positivity (Schneider \& Hartlap 2009; Erben 2026) and Demographic/Model-Independent Extensions (McCullough et al.~2026; Raveri et al.~2026).} Schneider \& Hartlap (2009) and Erben (2026) study 1D positive scalar power spectra via recursive Toeplitz partial autocorrelations (excluding multi-tracer matrix constraints). McCullough et al.~(2026) derive empirical demographic NLA priors in SOMPZ, and Raveri et al.~(2026) build a Cobaya dark-energy likelihood querying Weyl/Newtonian spectra within parametric MCMC. None formulates fixed-design global \(2\times 2\)/\(3\times 3\) block-PSD spectral SDPs, closed-form rotated-SOCP dual optimality checks, or matched-design conic calibration across four Stage-III surveys.
+\end{enumerate}
+
+\section{Physical Setup, Standing Assumptions, and Block-PSD Geometry}
+
+Consider a spatially flat FLRW cosmology with \emph{fixed background expansion history \(H(z)\)}---hence fixed comoving distance \(\chi(z) \in (0, \chi_{\max}]\) and scale factor \(a(\chi) = (1+z(\chi))^{-1}\) (extending verbatim to fixed curved FLRW via \(f_K(\chi)\)). A survey observes:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(B \ge 2\) tomographic source redshift bins} with normalized distributions \(n_i \in L^1((0,\chi_{\max}]; \mathbb{R}_{\ge 0})\), \(\int_0^{\chi_{\max}} n_i(\chi)\,d\chi = 1\), and geometric weak-lensing kernels
+  \[q_i(\chi) \;:=\; \frac{3\Omega_m H_0^2}{2c^2}\,\frac{\chi}{a(\chi)}\int_\chi^{\chi_{\max}} n_i(\chi')\,\frac{\chi'-\chi}{\chi'}\,d\chi' \;\ge\; 0, \qquad i \in \{1,\dots,B\};\]
+\item
+  \textbf{(\(3\times 2\mathrm{pt}\)) \(B_L \ge 1\) tomographic lens galaxy bins} with normalized distributions \(n_a^{(L)}(\chi) \ge 0\) and magnification coefficients \(\alpha_a = C_{\mathrm{mag},a}\) coupling lens counts linearly to lens lensing kernels \(q_a^{(L)}(\chi)\);
+\item
+  \textbf{(\(6\times 2\mathrm{pt}\)) CMB lensing convergence \(\kappa_{\mathrm{CMB}}\)} with kernel \(q_\kappa(\chi) := \frac{3\Omega_m H_0^2}{2c^2}\frac{\chi}{a(\chi)}\frac{\chi_*-\chi}{\chi_*}\mathbf{1}_{(0,\chi_*)}(\chi)\) and strictly zero intrinsic alignment (\(n_\kappa(\chi) \equiv 0\)).
+\end{itemize}
+
+\textbf{Standing Single-Field Assumption \& Fixed-Template Amplitude \(A\):} On the past lightcone, we model statistically homogeneous, isotropic, parity-invariant 3D random fields \((\delta_m, \gamma_I^E, \gamma_I^B, \delta_g)\) shared across tomographic bins at each \((k, \chi)\). Where overlapping tomographic bins select distinct galaxy subpopulations with different alignment or bias, sharing a single 3D field \(\gamma_I^E(\mathbf{x},\chi)\) or \(\delta_g(\mathbf{x},\chi)\) is an explicit physical assumption beyond Bochner positivity (distinct uncoupled subpopulations enlarge the PSD matrix dimension while preserving global convexity). For fixed-template profiles (Theorems 2--3 and Sections 5--7), we parameterize the matter power spectrum as \(P_{\delta\delta}(k, z) = A\,P_{\delta\delta}^{\mathrm{Planck}}(k, z)\) (\(A > 0\)) and define the \emph{linear amplitude proxy}
+\[S_{8,\mathrm{lin}} \;:=\; \sqrt{A}\,S_8^{\mathrm{Planck}} \qquad (S_8^{\mathrm{Planck}} = 0.83063).\]
+At \(A = 1\), \(P_{\delta\delta}(k,z)\) equals the exact nonlinear Planck 2018 CAMB + HMCode-2020 spectrum, so \(\chi^2(A = 1)\) is exact. Away from \(A = 1\), nonlinear gravitational clustering obeys \(\partial\ln P_{\mathrm{NL}}/\partial\ln\sigma_8^2 \approx 1.2\text{--}1.55\) at \(k \in [0.3, 1]\,h/\mathrm{Mpc}\), so \(S_{8,\mathrm{lin}}\) differs systematically from top-hat \(S_8\); Section 6.2 audits this nonlinear response explicitly with 10 recomputed full CAMB + HMCode-2020 spectra.
+
+Under the Limber projection (lifted to exact curved-sky non-Limber operators in Theorem 4), the equal-time cross-spectral density matrices at \(k=(\ell+\tfrac{1}{2})/\chi\) satisfy \emph{Bochner pointwise positive semidefiniteness}:
+\[\mathbf{M}_{2\times 2}(k,\chi) \;:=\; \begin{pmatrix} P_{\delta\delta}(k,\chi) & P_{\delta I}(k,\chi) \\ P_{\delta I}(k,\chi) & P_{II}^E(k,\chi) \end{pmatrix} \;\succeq\; 0, \qquad P_{II}^B(k,\chi) \;\ge\; 0, \tag{2.1}\]
+\[\mathbf{M}_{3\times 3}(k,\chi) \;:=\; \begin{pmatrix} P_{\delta\delta}(k,\chi) & P_{\delta I}(k,\chi) & P_{\delta g}(k,\chi) \\ P_{\delta I}(k,\chi) & P_{II}^E(k,\chi) & P_{Ig}(k,\chi) \\ P_{\delta g}(k,\chi) & P_{Ig}(k,\chi) & P_{gg}(k,\chi) \end{pmatrix} \;\succeq\; 0, \tag{2.2}\]
+with \emph{zero sign or parametric restriction} on \(P_{\delta I}, P_{\delta g}, P_{Ig}\), while parity invariance enforces \(P_{\delta B} = P_{EB} = P_{gB} \equiv 0\). Projected tomographic angular spectra are strictly linear in \((\mathbf{M}, P_{II}^B)\):
+\[\begin{gathered}\mathbf{C}_\ell^E = \int_0^{\chi_{\max}} [\mathbf{q}(\chi)\;\;\mathbf{n}(\chi)]\,\mathbf{M}_{2\times 2}\!\left(\frac{\ell+\tfrac{1}{2}}{\chi},\chi\right)[\mathbf{q}(\chi)\;\;\mathbf{n}(\chi)]^\top \frac{d\chi}{\chi^2}, \\ \mathbf{C}_\ell^B = \int_0^{\chi_{\max}} \mathbf{n}(\chi)\mathbf{n}(\chi)^\top P_{II}^B\!\left(\frac{\ell+\tfrac{1}{2}}{\chi},\chi\right)\frac{d\chi}{\chi^2}, \end{gathered} \tag{2.3}\]
+with \[\begin{gathered} C_\ell^{g\gamma,ai} = \int [n_a^{(L)} q_i P_{\delta g} + n_a^{(L)} n_i P_{Ig} + \alpha_a q_a^{(L)}(q_i P_{\delta\delta} + n_i P_{\delta I})]\frac{d\chi}{\chi^2}, \\ C_\ell^{gg,ab} = \int [n_a^{(L)} n_b^{(L)} P_{gg} + (\alpha_a q_a^{(L)} n_b^{(L)} + \alpha_b q_b^{(L)} n_a^{(L)}) P_{\delta g} + \alpha_a \alpha_b q_a^{(L)} q_b^{(L)} P_{\delta\delta}]\frac{d\chi}{\chi^2}. \end{gathered}\]
+Real-space correlation functions \(\mathbf{y} = (\boldsymbol{\xi}_+, \boldsymbol{\xi}_-, \boldsymbol{\gamma}_t, \mathbf{w}) \in \mathbb{R}^D\) are linear Hankel/Wigner-\(d\) images (\(\mathcal{J}_0[C^E+C^B]\), \(\mathcal{J}_4[C^E-C^B]\), \(\mathcal{J}_2[C^{g\gamma}]\), \(\mathcal{J}_0[C^{gg}]\)). Given \(\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top \succ 0\), define whitened observables \(\mathbf{w}_{\mathrm{obs}} := \mathbf{L}^{-1}\mathbf{y}_{\mathrm{obs}}\) and whitened operators \(\widetilde{\mathcal{L}} := \mathbf{L}^{-1}\mathcal{L}\).
+
+\section{Exact Mathematical Theorems}
+
+\subsection{\texorpdfstring{Theorem 1: Continuum Pure-Shear Cone \(\mathcal{K}_{GG}\), Finite Inner Approximation \(\widetilde{\mathcal{K}}_{\mathcal{B}}\), and Farkas--Borell--TIS Certificates}{Theorem 1: Continuum Pure-Shear Cone \textbackslash mathcal\{K\}\_\{GG\}, Finite Inner Approximation \textbackslash widetilde\{\textbackslash mathcal\{K\}\}\_\{\textbackslash mathcal\{B\}\}, and Farkas--Borell--TIS Certificates}}
+
+\begin{theorem}
+
+Fix the background expansion history \(H(z)\) and source distributions \(\{n_i(\chi)\}\). Let \([\chi_{\min}, \chi_{\mathrm{cut}}] \subset (0, \chi_{\max})\) (\(\chi_{\mathrm{cut}} < \chi_{\max}\)) be a compact radial interval on which \(\chi \mapsto \mathbf{q}(\chi)\) is continuous and strictly nonvanishing (\(\|\mathbf{q}(\chi)\|_2 > 0\)). Define the \emph{continuum single-multipole pure-shear cone} \(\mathcal{K}_{GG} := \{\int_{\chi_{\min}}^{\chi_{\mathrm{cut}}} \mathbf{q}(\chi)\mathbf{q}(\chi)^\top d\nu(\chi) : \nu \in \mathcal{M}_+([\chi_{\min},\chi_{\mathrm{cut}}])\} \subset \mathbb{S}_+^B\), its continuum real-space image \(\mathcal{K}_{GG}^{\mathrm{obs}}\), and for any finite \((\ell,\chi)\) block discretization \(\mathcal{B}=\{1,\dots,K\}\) with whitened forward matrix \(\mathbf{W}_{GG} = \mathbf{L}^{-1}\mathbf{X}_{GG} \in \mathbb{R}^{D\times K}\), the \emph{finite-dimensional polyhedral inner-approximation cone} \(\widetilde{\mathcal{K}}_{\mathcal{B}} := \{\mathbf{W}_{GG}\mathbf{a} : \mathbf{a} \ge \mathbf{0}\} \subset \mathbf{L}^{-1}\mathcal{K}_{GG}^{\mathrm{obs}}\) and its polar cone \(\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ := \{\mathbf{u}\in\mathbb{R}^D : \mathbf{u}^\top\mathbf{W}_{GG} \le \mathbf{0}^\top\}\). Then:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  (Closedness, Pointedness \& Carath\'eodory Representation) \(\mathcal{K}_{GG}\) is a closed, pointed convex cone in \(\mathbb{S}_+^B\); every \(\mathbf{C}\in\mathcal{K}_{GG}\) is a nonnegative combination of at most \(\binom{B+1}{2}\) rank-1 rays \(\mathbf{q}(\chi_r)\mathbf{q}(\chi_r)^\top\), and \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) is a closed polyhedral inner approximation of \(\mathbf{L}^{-1}\mathcal{K}_{GG}^{\mathrm{obs}}\).
+\item
+  (Continuum Matter-Power \& Baryonic-Feedback Invariance at Fixed \(H(z)\)) At fixed \(H(z)\) and \(\{n_i(\chi)\}\), every continuum pure-shear model (\(P_{\delta I}=P_{II}^E=P_{II}^B\equiv 0\)) with arbitrary nonnegative \(P_{\delta\delta}(k,z) \ge 0\) supported on \([\chi_{\min},\chi_{\mathrm{cut}}]\)---including arbitrary growth-only modified gravity, massive-neutrino suppression, and arbitrary AGN baryonic suppression \(S_{\mathrm{baryon}}(k,z) \in (0,1]\)---lies identically inside \(\mathcal{K}_{GG}^{\mathrm{obs}}\). (Because a finite block discretization \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) averages fixed within-block shapes across radial sub-intervals, \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) is an inner approximation rather than a continuum outer bound, and models altering \(\chi(z)\) shift \(\mathbf{q}(\chi)\) itself.)
+\item
+  (Globally Well-Defined Polar-Ball Farkas--Moreau Witness \& Borell--TIS Concentration) Let \(\mathbf{a}^* \in \arg\min_{\mathbf{a}\ge \mathbf{0}} \|\mathbf{w}_{\mathrm{obs}} - \mathbf{W}_{GG}\mathbf{a}\|_2\), \(\mathbf{r}^* := \mathbf{w}_{\mathrm{obs}} - \mathbf{W}_{GG}\mathbf{a}^*\), and \(Z_{\mathrm{Farkas}} := \|\mathbf{r}^*\|_2 \ge 0\). Then for \emph{every} \(\mathbf{w}_{\mathrm{obs}} \in \mathbb{R}^D\) (including interior points \(\mathbf{r}^* = \mathbf{0}\)),
+  \[Z_{\mathrm{Farkas}} \;=\; \max_{\substack{\mathbf{u}\in\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ \\ \|\mathbf{u}\|_2 \le 1}} \mathbf{u}^\top\mathbf{w}_{\mathrm{obs}} \;=\; \max_{\substack{\mathbf{w}^\top\mathbf{X}_{GG}\le \mathbf{0}^\top \\ \mathbf{w}^\top\boldsymbol{\Sigma}\mathbf{w} \le 1}} \mathbf{w}^\top\mathbf{y}_{\mathrm{obs}}, \tag{3.1}\]
+  attained at \(\mathbf{u}^* = \mathbf{r}^*/\|\mathbf{r}^*\|_2\) (\(\mathbf{w}^*=\mathbf{L}^{-\top}\mathbf{u}^*\)) when \(\mathbf{r}^* \neq \mathbf{0}\) and at \(\mathbf{u}^* = \mathbf{0}\) when \(\mathbf{r}^* = \mathbf{0}\). Under \(H_0: \mathbf{y}_{\mathrm{obs}} = \mathbf{X}_{GG}\mathbf{a}_0 + \boldsymbol{\varepsilon}\) (\(\mathbf{a}_0 \ge \mathbf{0}\), \(\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\boldsymbol{\Sigma})\)),
+  \[\mathbb{P}_{H_0}\!\left(Z_{\mathrm{Farkas}} \ge \sqrt{\delta(\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ)} + t\right) \;\le\; e^{-t^2/2} \qquad \forall\, t > 0, \tag{3.2}\]
+  where \(\delta(\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ) := \mathbb{E}[\|P_{\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ}(\mathbf{z})\|_2^2] \le D\).
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+Set \(\hat{\mathbf{q}}(\chi) := \mathbf{q}(\chi)/\|\mathbf{q}(\chi)\|_2\) and \(\mathcal{R} := \{\hat{\mathbf{q}}(\chi)\hat{\mathbf{q}}(\chi)^\top : \chi \in [\chi_{\min},\chi_{\mathrm{cut}}]\}\). Continuity and \(\|\mathbf{q}(\chi)\|_2 > 0\) on compact \([\chi_{\min},\chi_{\mathrm{cut}}]\) imply \(\mathcal{R}\) is compact on \(\operatorname{Tr}(\mathbf{R})=1\), so \(\operatorname{conv}(\mathcal{R})\) is compact and excludes \(\mathbf{0}\), proving closedness and pointedness of \(\mathcal{K}_{GG} = \mathbb{R}_{\ge 0}\cdot\operatorname{conv}(\mathcal{R})\); conic Carath\'eodory on \(\mathbb{S}^B\) yields \(\le \binom{B+1}{2}\) rays. Every nonnegative block vector \(\mathbf{a} \ge \mathbf{0}\) induces a nonnegative continuum measure, so \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) is a finitely generated closed polyhedral inner approximation of \(\mathbf{L}^{-1}\mathcal{K}_{GG}^{\mathrm{obs}}\). Moreau's decomposition \(\mathbf{w}_{\mathrm{obs}} = \mathbf{p}^* + \mathbf{r}^*\) (\(\mathbf{p}^*\in\widetilde{\mathcal{K}}_{\mathcal{B}}\), \(\mathbf{r}^*\in\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ\), \((\mathbf{p}^*)^\top\mathbf{r}^*=0\)) gives \(\mathbf{u}^\top\mathbf{w}_{\mathrm{obs}} \le \mathbf{u}^\top\mathbf{r}^* \le \|\mathbf{r}^*\|_2 = Z_{\mathrm{Farkas}}\) for all \(\mathbf{u}\in\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ\) with \(\|\mathbf{u}\|_2 \le 1\), attained at \(\mathbf{u}^* = \mathbf{r}^*/\|\mathbf{r}^*\|_2\) (\(\mathbf{r}^*\neq\mathbf{0}\)) or \(\mathbf{0}\) (\(\mathbf{r}^*=\mathbf{0}\)), yielding (3.1). Under \(H_0\), \(Z_{\mathrm{Farkas}} \le \|P_{\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ}(\mathbf{z})\|_2 =: f(\mathbf{z})\), which is 1-Lipschitz with \(\mathbb{E}[f(\mathbf{z})] \le \sqrt{\delta(\widetilde{\mathcal{K}}_{\mathcal{B}}^\circ)}\), so the Borell--TIS inequality (Borell 1975; Tsirelson, Ibragimov \& Sudakov 1976) yields (3.2).
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem 2: Nonparametric \(2\times 2\) Block-PSD SDP, Closed-Form Dual, and Conditional Quartic / Quadratic Loss Walls}{Theorem 2: Nonparametric 2\textbackslash times 2 Block-PSD SDP, Closed-Form Dual, and Conditional Quartic / Quadratic Loss Walls}}
+
+Fix \(K\) \((\ell,\chi)\) blocks weighted by a positive fiducial spectrum \(P_b^{\mathrm{fid}} > 0\) (\(\mathbf{w}_{GG} := \sum_{b=1}^K \mathbf{w}_{GG,b}\)). For template amplitude \(A > 0\), define
+\[\chi^2_{2\times 2}(A) \;:=\; \min_{\substack{\mathbf{M}_b = \begin{pmatrix} A & \beta_b \\ \beta_b & \gamma_b \end{pmatrix} \succeq 0 \\ \gamma_b^B \ge 0,\; b=1,\dots,K}} \left\|\mathbf{w}_{\mathrm{obs}} - A\mathbf{w}_{GG} - \sum_{b=1}^K \big(\beta_b\mathbf{w}_{GI,b} + \gamma_b\mathbf{w}_{II,b} + \gamma_b^B\mathbf{w}_{II,b}^B\big)\right\|_2^2. \tag{3.3}\]
+
+\begin{theorem}
+
+For every \(A > 0\):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  (Global Convexity, Slater Feasibility \& Connectedness) Problem (3.3) is a globally convex SDP (rotated SOCP) satisfying strict Slater feasibility, and \(A \mapsto \chi^2_{2\times 2}(A)\) is convex on \((0,\infty)\), so every sublevel set \(\{A > 0 : \chi^2_{2\times 2}(A) \le \chi^2_{\min} + \Delta\}\) is a single connected interval.
+\item
+  (Exact Closed-Form Dual Schur-Complement Formula) Strong duality holds with zero duality gap:
+  \[\begin{aligned}\chi^2_{2\times 2}(A) \;=\; \max\Big\{\, & 2\boldsymbol{\lambda}^\top(\mathbf{w}_{\mathrm{obs}} - A\mathbf{w}_{GG}) - \|\boldsymbol{\lambda}\|_2^2 - A\sum_{b=1}^K t_b \;:\; \boldsymbol{\lambda}\in\mathbb{R}^D,\; \mathbf{t}\in\mathbb{R}_{\ge 0}^K, \\ & \boldsymbol{\lambda}^\top\mathbf{w}_{II,b} \le 0,\;\; \boldsymbol{\lambda}^\top\mathbf{w}_{II,b}^B \le 0,\;\; (\boldsymbol{\lambda}^\top\mathbf{w}_{GI,b})^2 \le 2 t_b (-\boldsymbol{\lambda}^\top\mathbf{w}_{II,b})\;\;\forall b \,\Big\}. \end{aligned} \tag{3.4}\]
+  Every feasible dual pair \((\boldsymbol{\lambda}, \mathbf{t})\) furnishes a global lower bound on \(\chi^2_{2\times 2}(A)\) affine in \(A\).
+\item
+  (Unconstrained Collapse vs.~Conditional Quartic Local \& Quadratic Global Loss Walls) Let \(\mathbf{P}_\perp\) project onto \(\operatorname{range}(\mathbf{W}_{GI})^\perp\), and consider noiseless pure-shear data \(\mathbf{w}_{\mathrm{obs}} = A_0\mathbf{w}_{GG}\) (\(A_0 > 0\)). (a) Dropping PSD (\(\gamma_b \equiv 0\), free \(\beta_b\)) yields \(\chi^2_{\mathrm{no\text{-}PSD}}(A) \equiv 0\) for all \(A > 0\) whenever \(\mathbf{w}_{GG} \in \operatorname{range}(\mathbf{W}_{GI})\). (b) Under the quadratic Cauchy--Schwarz constraint \(\gamma_b \ge \beta_b^2/A\), define active projected auto-block index sets \(\mathcal{I}_E := \{b : \mathbf{P}_\perp\mathbf{w}_{II,b} \neq \mathbf{0}\}\) and \(\mathcal{I}_B := \{b : \mathbf{P}_\perp\mathbf{w}_{II,b}^B \neq \mathbf{0}\}\). Assume the \emph{conditional active-support \& pointedness hypothesis \((\mathbf{H}_{\mathrm{pt}})\)}:
+
+  \begin{itemize}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\roman{enumii})}
+    \tightlist
+    \item
+      Every nonzero column of \(\mathbf{W}_{GI}\), \(\mathbf{W}_{II}\), and \(\mathbf{W}_{II}^B\) has nonzero \(\mathbf{P}_\perp\)-projection on its auto-block:
+      \[\mathbf{w}_{GI,b} \neq \mathbf{0}\;\text{or}\;\mathbf{w}_{II,b} \neq \mathbf{0} \implies b \in \mathcal{I}_E, \qquad \mathbf{w}_{II,b}^B \neq \mathbf{0} \implies b \in \mathcal{I}_B\]
+      (so every excluded column vanishes identically in observation space: \(\mathbf{W}_{II,\mathcal{I}_E^c}=\mathbf{0}\), \(\mathbf{W}_{II,\mathcal{I}_B^c}^B=\mathbf{0}\), and \(\mathbf{W}_{GI,\mathcal{I}_E^c}=\mathbf{0}\));
+    \end{enumerate}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\roman{enumii})}
+    \setcounter{enumii}{1}
+    \tightlist
+    \item
+      \(\mathcal{C}_{II,\perp} := \mathbf{P}_\perp\operatorname{cone}(\{\mathbf{w}_{II,b}\}_{b\in\mathcal{I}_E}, \{\mathbf{w}_{II,b}^B\}_{b\in\mathcal{I}_B})\) is pointed (\(\mathcal{C}_{II,\perp} \cap (-\mathcal{C}_{II,\perp}) = \{\mathbf{0}\}\)).
+    \end{enumerate}
+  \end{itemize}
+
+  Then there exists \(\kappa_1 > 0\) such that \(\|\mathbf{P}_\perp(\mathbf{W}_{II}\boldsymbol{\gamma} + \mathbf{W}_{II}^B\boldsymbol{\gamma}^B)\|_2 \ge \kappa_1(\|\boldsymbol{\gamma}_{\mathcal{I}_E}\|_1 + \|\boldsymbol{\gamma}^B_{\mathcal{I}_B}\|_1)\) for all \(\boldsymbol{\gamma}, \boldsymbol{\gamma}^B \ge \mathbf{0}\). Even under worst-case tangent degeneracy \(\mathbf{w}_{GG} = -\mathbf{W}_{GI}\boldsymbol{\eta}\) (\(\boldsymbol{\eta}_\perp := P_{(\ker\mathbf{W}_{GI})^\perp}\boldsymbol{\eta} \neq \mathbf{0}\)), there exist constants \(c_{\mathrm{CS}}, c_\infty > 0\) such that
+  \[\chi^2_{2\times 2}(A_0 + \delta A) \;\ge\; c_{\mathrm{CS}}\,\frac{(\delta A)^4}{A^2} \quad (|\delta A| \le c_0 A), \qquad\text{and}\qquad \chi^2_{2\times 2}(A) \;\ge\; c_\infty A^2 \quad (A \ge 2 A_0). \tag{3.5}\]
+  (Empirical Note: Hypothesis \((\mathbf{H}_{\mathrm{pt}})\)(i) is a strong support condition that we do not claim to certify numerically on the DES Y3 survey operators; because numerical estimates of \(\kappa_1\) on high-dimensional projected survey operators are sensitive to small singular values and give negligible theoretical lower bounds when \(\kappa_1 \ll 1\), our empirical audit in Section 6.1 verifies actual finite-\(A\) wall strengths directly via numerical primal--dual bounds rather than relying on numerical \(\kappa_1\) certificates.)
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+\textbf{Steps 1 \& 2:} Joint convexity of \(\{(A,\beta,\gamma,\gamma^B) : A>0,\; \mathbf{M}_b\succeq 0,\; \gamma_b^B \ge 0\}\) and squared norm preserves convexity in \(A\) under partial minimization; Slater feasibility holds at \(\operatorname{diag}(A,1) \succ 0, \gamma_b^B = 1\). Writing \(\|\mathbf{r}\|_2^2 = \max_{\boldsymbol{\lambda}}(2\boldsymbol{\lambda}^\top\mathbf{r} - \|\boldsymbol{\lambda}\|_2^2)\) and minimizing \(\frac{2 s_b}{A}\beta_b^2 - 2 g_b\beta_b\) (\(s_b := -\boldsymbol{\lambda}^\top\mathbf{w}_{II,b} \ge 0\), \(g_b := \boldsymbol{\lambda}^\top\mathbf{w}_{GI,b}\)) yields \(-A g_b^2/(2 s_b)\), establishing (3.4) via epigraph \(g_b^2 \le 2 t_b s_b\) with zero duality gap.
+
+\textbf{Step 3:} Part 3(a) sets \(\boldsymbol{\beta}=(A-A_0)\boldsymbol{\eta}, \boldsymbol{\gamma}=\mathbf{0}\). Under \((\mathbf{H}_{\mathrm{pt}})\), let \(\mathbf{U} := [\mathbf{P}_\perp\mathbf{W}_{II,\mathcal{I}_E},\; \mathbf{P}_\perp\mathbf{W}_{II,\mathcal{I}_B}^B]\). Because every column of \(\mathbf{U}\) is nonzero and \(\mathcal{C}_{II,\perp}\) is pointed, the compact simplex \(\Delta_{|\mathcal{I}_E|+|\mathcal{I}_B|}\) satisfies \(\mathbf{0} \notin \mathbf{U}(\Delta)\), whence \(\kappa_1 := \min_{\mathbf{v}\in\Delta}\|\mathbf{U}\mathbf{v}\|_2 > 0\). By \((\mathbf{H}_{\mathrm{pt}})\)(i), \(\mathbf{W}_{II}\boldsymbol{\gamma} + \mathbf{W}_{II}^B\boldsymbol{\gamma}^B = \mathbf{W}_{II,\mathcal{I}_E}\boldsymbol{\gamma}_{\mathcal{I}_E} + \mathbf{W}_{II,\mathcal{I}_B}^B\boldsymbol{\gamma}^B_{\mathcal{I}_B}\) identically in observation space (zero omitted in-range terms), so \(\mathbf{r} = \mathbf{W}_{GI}(\delta A\,\boldsymbol{\eta}_\perp - \boldsymbol{\beta}_\perp) - (\mathbf{W}_{II,\mathcal{I}_E}\boldsymbol{\gamma}_{\mathcal{I}_E} + \mathbf{W}_{II,\mathcal{I}_B}^B\boldsymbol{\gamma}^B_{\mathcal{I}_B})\). Since \(\mathbf{W}_{GI,\mathcal{I}_E^c}=\mathbf{0}\), \(\boldsymbol{\beta} - \boldsymbol{\beta}_{\mathcal{I}_E} \in \ker\mathbf{W}_{GI}\), whence \(\|\boldsymbol{\beta}_{\mathcal{I}_E}\|_2 \ge \|\boldsymbol{\beta}_\perp\|_2\) and \(\|\boldsymbol{\gamma}_{\mathcal{I}_E}\|_1 \ge \|\boldsymbol{\beta}_{\mathcal{I}_E}\|_2^2/A \ge \|\boldsymbol{\beta}_\perp\|_2^2/A\); projection gives \(\|\mathbf{r}\|_2 \ge \|\mathbf{P}_\perp\mathbf{r}\|_2 \ge \kappa_1(\|\boldsymbol{\gamma}_{\mathcal{I}_E}\|_1+\|\boldsymbol{\gamma}^B_{\mathcal{I}_B}\|_1)\).
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Case 1 (\(\|\boldsymbol{\beta}_\perp\|_2 \ge \frac{1}{2}|\delta A|\|\boldsymbol{\eta}_\perp\|_2\)):} \(\|\mathbf{r}\|_2 \ge \frac{\kappa_1\|\boldsymbol{\eta}_\perp\|_2^2}{4}\frac{(\delta A)^2}{A}\).
+\item
+  \emph{Case 2 (\(\|\boldsymbol{\beta}_\perp\|_2 < \frac{1}{2}|\delta A|\|\boldsymbol{\eta}_\perp\|_2\)):} Then \(\|\delta A\,\boldsymbol{\eta}_\perp - \boldsymbol{\beta}_\perp\|_2 \ge \frac{1}{2}|\delta A|\|\boldsymbol{\eta}_\perp\|_2\), and with \(\sigma_{\min} > 0\) on \((\ker\mathbf{W}_{GI})^\perp\) and \(C_W := \max(\|\mathbf{W}_{II,\mathcal{I}_E}\|_{\mathrm{op}}, \|\mathbf{W}_{II,\mathcal{I}_B}^B\|_{\mathrm{op}})\), \(\frac{1}{2}\sigma_{\min}\|\boldsymbol{\eta}_\perp\|_2|\delta A| \le \|\mathbf{r}\|_2 + C_W(\|\boldsymbol{\gamma}_{\mathcal{I}_E}\|_1 + \|\boldsymbol{\gamma}^B_{\mathcal{I}_B}\|_1) \le (1 + C_W/\kappa_1)\|\mathbf{r}\|_2\), giving \(\|\mathbf{r}\|_2 \ge c_2|\delta A|\) (\(c_2 > 0\)).
+\end{itemize}
+
+Combining Cases 1 and 2 and squaring gives both the local quartic loss wall \(c_{\mathrm{CS}}(\delta A)^4/A^2\) (\(|\delta A| \le c_0 A\)) and the global quadratic wall \(\chi^2_{2\times 2}(A) \ge c_\infty A^2\) (\(A \ge 2 A_0\)).
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem 3: \(3\times 3\) (\(3\times 2\mathrm{pt}\)) Two-Sided Cauchy--Schwarz Pinch and IA-Free \(6\times 2\mathrm{pt}\) CMB-Lensing Bounds}{Theorem 3: 3\textbackslash times 3 (3\textbackslash times 2\textbackslash mathrm\{pt\}) Two-Sided Cauchy--Schwarz Pinch and IA-Free 6\textbackslash times 2\textbackslash mathrm\{pt\} CMB-Lensing Bounds}}
+
+For joint \(3\times 2\mathrm{pt}\) data \(\mathbf{y}_{\mathrm{obs}}^{(3)} = (\boldsymbol{\xi}_+, \boldsymbol{\xi}_-, \boldsymbol{\gamma}_t, \mathbf{w})\) and fixed \(A > 0\), define the nonparametric \(3\times 3\) block-PSD profile \(\chi^2_{3\times 3}(A)\) as the infimum of \(\|\mathbf{w}_{\mathrm{obs}}^{(3)} - \widetilde{\mathcal{L}}_{3\times 2\mathrm{pt}}(\{\mathbf{M}_b^{(3)}, \gamma_b^B\})\|_2^2\) over \(\mathbf{M}_b^{(3)} \succeq 0\) (\(M_{11,b}^{(3)} = A\)) and \(\gamma_b^B \ge 0\).
+
+\begin{theorem}\leavevmode
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  (Global Convexity \& Asymptotic Two-Sided Cauchy--Schwarz Pinch With Magnification) \(\chi^2_{3\times 3}(A)\) is a globally convex SDP with strict Slater feasibility, and \(A \mapsto \chi^2_{3\times 3}(A)\) is convex on \((0,\infty)\). Every feasible block obeys the exact quadratic Cauchy--Schwarz minors and coupled Schur constraint:
+  \[m_{12,b}^2 \;\le\; A\,m_{22,b} \;\;(\text{Upper Wall}), \qquad m_{13,b}^2 \;\le\; A\,m_{33,b} \;\;(\text{Lower Wall}), \tag{3.6a}\]
+  \[\left(m_{23,b} - \frac{m_{12,b} m_{13,b}}{A}\right)^2 \;\le\; \left(m_{22,b} - \frac{m_{12,b}^2}{A}\right)\!\left(m_{33,b} - \frac{m_{13,b}^2}{A}\right) \;\;(\text{Coupled }gI\text{ Constraint}). \tag{3.6b}\]
+  \emph{Asymptotic Lower-Wall Limit.} Suppose a subset of galaxy--galaxy lensing observables \(\mathbf{y}_{\gamma_t}\) (marginal covariance \(\boldsymbol{\Sigma}_{\gamma_t} \succ 0\)) consists of strictly foreground-lens / background-source pairs satisfying \emph{strict radial separation} \(\sup\operatorname{supp} n_a^{(L)} \le \inf\operatorname{supp} n_i\) (which forces \emph{both} \(n_a^{(L)}(\chi)n_i(\chi) = 0\) and \(q_a^{(L)}(\chi)n_i(\chi) = 0\) for almost every \(\chi\), eliminating \(gI\) and magnification-\(GI\) terms identically on \(\mathbf{y}_{\gamma_t}\) even for nonzero lens magnification \(\alpha_a \neq 0\)), and suppose the whitened clustering auto-operator (\(\mathbf{W}_{gg} := \boldsymbol{\Sigma}_w^{-1/2}\mathbf{X}_{gg}\)) satisfies \emph{global clustering coercivity} across \emph{all allowed clustering blocks}: \(\|\mathbf{W}_{gg}\mathbf{m}_{33}\|_2 \ge c_{gg}\|\mathbf{m}_{33}\|_1\) (\(c_{gg} > 0\)) for all \(\mathbf{m}_{33} \ge \mathbf{0}\). Then:
+  \[\liminf_{A \to 0^+} \chi^2_{3\times 3}(A) \;\ge\; \mathbf{y}_{\gamma_t}^\top \boldsymbol{\Sigma}_{\gamma_t}^{-1}\mathbf{y}_{\gamma_t}. \tag{3.6c}\]
+  (Empirical Note: Because DES Y3 MagLim lens and source photometric-redshift distributions overlap slightly, (3.6c) provides the idealized theoretical mechanism behind the lower wall, while the empirical DES Y3 lower wall in Section 6 is established directly by the numerical SDP profiles.)
+\item
+  (Cholesky Upper Bound vs.~Convex Matrix-SDP Exactness) Non-convex Cholesky parameterizations \(\mathbf{M}_b^{(3)} = \mathbf{L}_b\mathbf{L}_b^\top\) (\(L_{11,b}=\sqrt{A}\)) certify only upper bounds \(\chi^2_{\mathrm{Chol}}(A) \ge \chi^2_{3\times 3}(A)\), whereas the convex matrix SDP certifies the global optimal value (the infimum), with a matching primal--dual pair certifying any attained minimum. (For arbitrary linear designs the infimum need not be attained: with \(A = 1\) and observed entries \((m_{33}, m_{23})\) fitted to \((0, 1)\), the feasible blocks \(\operatorname{diag}\big(1, \big(\begin{smallmatrix} n & 1 \\ 1 & 1/n \end{smallmatrix}\big)\big)\) drive the loss to \(0\) as \(n \to \infty\), whereas \(m_{33} = 0\) forces \(m_{23} = 0\).)
+\item
+  (Exact IA-Free \(6\times 2\mathrm{pt}\) CMB-Lensing Lower Bounds) Augmenting \(3\times 2\mathrm{pt}\) with CMB lensing \((C_\ell^{\kappa\kappa}, C_\ell^{\kappa\gamma_i}, C_\ell^{\kappa g_a})\) introduces \emph{zero} new PSD matrix dimensions (all observables remain linear in \(\mathbf{M}_b^{(3)} \succeq 0\) since \(n_\kappa \equiv 0\)). Let \(\mathbf{y}_{\kappa\kappa}\) and \(\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\) be the observed and fiducial (\(A=1\)) CMB-lensing auto-spectra with marginal covariance \(\boldsymbol{\Sigma}_{\kappa\kappa} \succ 0\).
+
+  \begin{itemize}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \tightlist
+    \item
+      General Joint Covariance \(\boldsymbol{\Sigma} \succ 0\): For every \(A > 0\),
+      \[\chi^2_{6\times 2\mathrm{pt}}(A) \;\ge\; \big(\mathbf{y}_{\kappa\kappa} - A\,\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\big)^\top \boldsymbol{\Sigma}_{\kappa\kappa}^{-1}\big(\mathbf{y}_{\kappa\kappa} - A\,\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\big). \tag{3.7a}\]
+    \end{enumerate}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \setcounter{enumii}{1}
+    \tightlist
+    \item
+      Block-Independent CMB Auto-Spectrum (\(\boldsymbol{\Sigma}_{\kappa\kappa,3\times 2} = \mathbf{0}\)): For every \(A > 0\),
+      \[\chi^2_{6\times 2\mathrm{pt}}(A) \;\ge\; \chi^2_{3\times 3}(A) + \big(\mathbf{y}_{\kappa\kappa} - A\,\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\big)^\top \boldsymbol{\Sigma}_{\kappa\kappa}^{-1}\big(\mathbf{y}_{\kappa\kappa} - A\,\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\big). \tag{3.7b}\]
+    \end{enumerate}
+  \end{itemize}
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+\textbf{Step 1 (Lower Wall With Magnification):} Convexity, Slater feasibility, and (3.6a)--(3.6b) follow from Sylvester's criterion. To prove (3.6c), assume \(\liminf_{A\to 0^+}\chi^2_{3\times 3}(A) < \infty\) (else trivial) and consider any feasible sequence with \(\chi^2_{3\times 3}(A) \le C\). Marginal Schur-complement projection onto the clustering block \(\mathbf{w}\) (\(\boldsymbol{\Sigma}_w \succ 0\)) bounds the \(\boldsymbol{\Sigma}_w^{-1/2}\)-whitened clustering residual: \(\|\mathbf{w}_w - \mathbf{W}_{gg}\mathbf{m}_{33} - \mathbf{W}_{w,\mathrm{mag},13}\mathbf{m}_{13} - A\mathbf{w}_{w,\mathrm{mag},\delta\delta}\|_2 \le \sqrt{C}\). By (3.6a), \(\|\mathbf{m}_{13}\|_2 \le \sqrt{A\|\mathbf{m}_{33}\|_1}\), so \(\|\mathbf{W}_{w,\mathrm{mag},13}\mathbf{m}_{13}\|_2 \le C_{\mathrm{mag}}\sqrt{A\|\mathbf{m}_{33}\|_1}\). By global clustering coercivity across all allowed blocks and the reverse triangle inequality,
+\[c_{gg}\|\mathbf{m}_{33}\|_1 - C_{\mathrm{mag}}\sqrt{A\|\mathbf{m}_{33}\|_1} \;\le\; \sqrt{C} + \|\mathbf{w}_w\|_2 + A\|\mathbf{w}_{w,\mathrm{mag},\delta\delta}\|_2,\]
+which forces \(\|\mathbf{m}_{33}\|_1 \le M_{\max} < \infty\) uniformly for all small \(A \in (0, A_1]\), hence \(|m_{13,b}| \le \sqrt{A M_{\max}} \to 0\) uniformly across all blocks as \(A \to 0^+\). Under strict radial separation \(\sup\operatorname{supp} n_a^{(L)} \le \inf\operatorname{supp} n_i\), both \(n_a^{(L)} n_i = 0\) and \(q_a^{(L)} n_i = 0\) almost everywhere, so the model prediction on \(\mathbf{y}_{\gamma_t}\) is \(\hat{\mathbf{y}}_{\gamma_t} = \mathbf{X}_{\gamma_t,13}\mathbf{m}_{13} + A\,\mathbf{x}_{\gamma_t,\mathrm{mag}} \to \mathbf{0}\). Applying the marginal Schur lower bound \(\mathbf{r}^\top\boldsymbol{\Sigma}^{-1}\mathbf{r} \ge (\mathbf{y}_{\gamma_t} - \hat{\mathbf{y}}_{\gamma_t})^\top\boldsymbol{\Sigma}_{\gamma_t}^{-1}(\mathbf{y}_{\gamma_t} - \hat{\mathbf{y}}_{\gamma_t})\) and taking \(\liminf_{A\to 0^+}\) proves (3.6c).
+
+\textbf{Step 2 (Part 3):} Partitioning \(\mathbf{r} = (\mathbf{r}_{\mathrm{other}}, \mathbf{r}_{\kappa\kappa})\) (\(\mathbf{r}_{\kappa\kappa} = \mathbf{y}_{\kappa\kappa} - A\,\mathbf{y}_{\kappa\kappa}^{\mathrm{fid}}\)), block-LDU Schur factorization of \(\boldsymbol{\Sigma}^{-1}\) gives \(\mathbf{r}^\top\boldsymbol{\Sigma}^{-1}\mathbf{r} \ge \mathbf{r}_{\kappa\kappa}^\top\boldsymbol{\Sigma}_{\kappa\kappa}^{-1}\mathbf{r}_{\kappa\kappa}\), proving (3.7a). For (3.7b), first apply Schur-complement marginalization to eliminate the cross-probe residuals \((\mathbf{r}_{\kappa\gamma}, \mathbf{r}_{\kappa g})\), giving \(\chi^2_{6\times 2\mathrm{pt}}(A) \ge \min (\mathbf{r}_{3\times 2}, \mathbf{r}_{\kappa\kappa})^\top\boldsymbol{\Sigma}_{(3\times 2,\kappa\kappa)}^{-1}(\mathbf{r}_{3\times 2}, \mathbf{r}_{\kappa\kappa})\). Under \(\boldsymbol{\Sigma}_{\kappa\kappa,3\times 2}=\mathbf{0}\), this marginal covariance is block-diagonal, so the quadratic form splits additively and minimizing over \((\mathbf{M}_b^{(3)}, \gamma_b^B)\) yields (3.7b).
+\end{proof}
+
+\begin{remark}[Free-matter spectra]
+
+Allowing \(a_b \ge 0\) to vary freely inside \(\mathbf{M}_b \succeq 0\) subject to a lensing-kernel-weighted average \(\sum_b \omega_b^{\mathrm{phys}} a_b = A_{\mathrm{eff}}\) preserves global convexity and defines a distinct observable \(S_8^{\mathrm{eff}} := \sqrt{A_{\mathrm{eff}}}\,S_8^{\mathrm{Planck}}\) distinct from top-hat \(S_8\).
+
+\end{remark}
+
+\subsection{Theorem 4: Curved-Sky Non-Limber Operator-PSD Preservation, Continuum TATT Inclusion, and Fixed-Simple-Null Calibration}
+
+\begin{theorem}\leavevmode
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  (Exact Curved-Sky Non-Limber Operator-PSD Preservation) Let \(X(\mathbf{x},\chi) =\) \((\delta_m, \gamma_I^{\mathrm{modes}}, \delta_g)^\top(\mathbf{x},\chi)\) be any statistically homogeneous, isotropic, parity-invariant 3D random field on the past lightcone with exact unequal-time cross-power kernel \(\mathbf{M}(k;\chi_1,\chi_2) := \mathbb{E}[\hat{X}(\mathbf{k},\chi_1)\hat{X}(\mathbf{k},\chi_2)^\dagger]\). On every finite radial grid \(\{\chi_1,\dots,\chi_R\}\), the \((mR)\times(mR)\) block kernel \(\boldsymbol{\mathcal{M}}(k) := [\mathbf{M}(k;\chi_r,\chi_s)]_{r,s=1}^R\) is real symmetric PSD (\(\boldsymbol{\mathcal{M}}(k)\succeq 0\)), and exact curved-sky angular power spectra are positive linear congruences
+  \[\mathbf{C}_\ell^{E,\mathrm{exact}} \;=\; \frac{2}{\pi}\int_0^\infty k^2\,dk \iint \mathbf{W}_\ell(k,\chi_1)\,\mathbf{M}(k;\chi_1,\chi_2)\,\mathbf{W}_\ell(k,\chi_2)^\top\,d\chi_1\,d\chi_2, \tag{3.8}\]
+  where \(\mathbf{W}_\ell(k,\chi)\) applies exact spherical-Bessel radial transfer functions: \(j_\ell(k\chi)\) for clustering, the inside-integral spin-2 kernel \(\sqrt{\frac{(\ell+2)!}{(\ell-2)!}}\frac{j_\ell(k\chi)}{(k\chi)^2}\) for gradient E-mode fields (gravitational lensing and linear NLA; Kilbinger et al.~2017), and the standard helicity-\(0,\pm 1,\pm 2\) spherical-Bessel tensor transfer kernels for general 3D spin-2 intrinsic-alignment fields (TATT). Under the standard unequal-time smoothness and broad-kernel regularity conditions of LoVerde \& Afshordi (2008) and Kilbinger et al.~(2017), the extended-Limber limit recovers (2.3) up to \(O((\ell+\tfrac{1}{2})^{-2})\).
+\item
+  (Separate Inclusions Into the Continuum PSD Cone \& Pointwise Equal-Time Interiority) Two distinct inclusions hold into the continuum \((\boldsymbol{\mathcal{M}}\succeq 0, P_{II}^B \succeq 0)\) SDP cone:
+
+  \begin{itemize}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \tightlist
+    \item
+      Every square-integrable continuum TATT model (Blazek et al.~2019) \(\gamma_{ij}^I = C_1 s_{ij} + C_{1\delta}\delta s_{ij} + C_2(s_{ik}s_{kj}-\frac{1}{3}\delta_{ij}s^2)\) \emph{lies inside} the continuum \((\boldsymbol{\mathcal{M}}\succeq 0, P_{II}^B \succeq 0)\) PSD cone, with rank-1 pure linear NLA on the boundary (\(\det\mathbf{M}_{\mathrm{eq}} = 0, P_{II}^B = 0\)) and strict interiority of the \emph{pointwise equal-time block} \(\mathbf{M}(k;\chi,\chi)\) holding at those modes \((k,\chi)\) where \(P_{II}^B(k,\chi) > 0\) and \(\det\mathbf{M}(k;\chi,\chi) > 0\) (noting that full unequal-time block interiority is a stronger condition than pointwise equal-time positive definiteness, since perfectly coherent time slices can be jointly singular even when each equal-time block is positive definite).
+    \end{enumerate}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \setcounter{enumii}{1}
+    \tightlist
+    \item
+      Separately, any finite \(K\)-block piecewise-constant PSD family \emph{lies inside} the continuum PSD cone as a finite-dimensional inner approximation to the continuum PSD cone (not an inner approximation to the TATT model family, whose spectra are coupled by the underlying tidal-field construction).
+    \end{enumerate}
+  \end{itemize}
+\item
+  (Exact Rank-Exchangeable Calibration on Fixed Simple Nulls) For any \emph{fixed, data-independent simple null} \((A_0, \mathbf{M}_0)\) (\(\mathbf{M}_0 \succeq 0\)) evaluated under the \emph{exact same covariance \(\boldsymbol{\Sigma}\), block grid, and profiling estimator}, let \(\Delta\chi^2_{\mathrm{MC},m}(A_0)\) (\(m=1,\dots,N_{\mathrm{MC}}\)) be computed from \(N_{\mathrm{MC}}\) independent Gaussian draws \(\mathbf{y}^{(m)} = \mathbf{y}(A_0, \mathbf{M}_0) + \mathbf{L}\mathbf{z}^{(m)}\). Then
+  \[\hat{p}_{\mathrm{cal}}(A_0;\mathbf{M}_0) \;:=\; \frac{1 + \sum_{m=1}^{N_{\mathrm{MC}}}\mathbf{1}\{\Delta\chi^2_{\mathrm{MC},m}(A_0) \ge \Delta\chi^2_{\mathrm{obs}}(A_0)\}}{1 + N_{\mathrm{MC}}} \tag{3.9}\]
+  controls Type-I error exactly (\(\mathbb{P}_{(A_0,\mathbf{M}_0)}(\hat{p}_{\mathrm{cal}} \le \alpha) \le \alpha\)). Because \(H_0: A = A_0\) is \emph{composite} over \(\mathbf{M}_0 \succeq 0\), calibrating against fixed working models provides benchmark simple-null calibration rather than a uniform supremum guarantee across arbitrary \(\mathbf{M}_0 \succeq 0\).
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+For any test vectors \(\mathbf{v}_r \in \mathbb{C}^m\), \(\sum_{r,s}\mathbf{v}_r^\dagger\mathbf{M}(k;\chi_r,\chi_s)\mathbf{v}_s = \mathbb{E}[|\sum_r \mathbf{v}_r^\dagger\hat{X}(\mathbf{k},\chi_r)|^2] \ge 0\); solid-angle parity averaging gives real symmetry and B-mode decoupling, while spherical-harmonic projection yields (3.8) with LoVerde \& Afshordi (2008) and Kilbinger et al.~(2017) unequal-time extended-Limber asymptotics. Square-integrability of continuum TATT fields guarantees Gram PSD inclusion into the continuum PSD cone (boundary for rank-1 NLA; pointwise equal-time interior wherever \(P_{II}^B>0\) and \(\det\mathbf{M}(k;\chi,\chi)>0\)), and every finite \(K\)-block PSD assignment induces a continuum PSD kernel. Exchangeability of \(\{\Delta\chi^2_{\mathrm{obs}}, \Delta\chi^2_{\mathrm{MC},1}, \dots, \Delta\chi^2_{\mathrm{MC},N_{\mathrm{MC}}}\}\) at any matched simple null yields (3.9).
+\end{proof}
+
+\subsection{Theorem 5: Discretized and Continuous-Radial Foreground-IA Ranks for Stage-IV Tomography}
+
+\begin{theorem}
+
+Under the flat-FLRW Limber projection, consider partitioning a Stage-IV source population \(n_{\mathrm{tot}}(z)\) into \(B \ge 2\) disjoint, positive-measure tomographic bins (\(\sigma_z \to 0\), \(\operatorname{supp}(n_i) = [\chi_{i-1},\chi_i]\) with \(n_i > 0\) on a set of positive measure, ordered \(0 < \chi_0 < \dots < \chi_B\); adjacent closed bins share only an endpoint, so \(n_a n_b = 0\) almost everywhere for \(a \neq b\)). At any fixed multipole \(\ell\):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  (Disjoint-Bin Diagonalization of \(II\) \& Upper-Triangular \(GI\)) For almost every \(\chi\) the \(II\) basis matrix \(\mathbf{n}(\chi)\mathbf{n}(\chi)^\top\) is diagonal, so \([\mathbf{C}_\ell^{II}]_{ab} = 0\) for \(a \neq b\), while every \(GI\) contribution from foreground bin \(a\) (\(\chi \in [\chi_{a-1}, \chi_a]\)) has off-diagonal support strictly on the \(B - a\) pairs \((a,b)\) with \(b > a\).
+\item
+  (Foreground-IA Rank Bounds \& Generic Exact Overdetermination Cliffs --- Piecewise-Constant vs.~Arbitrary Continuous Radial \(P_{\delta I}(\ell,\chi)\)) Restricting to the \(\binom{B}{2}\) \(II\)-free cross-bin observables \(\{(a,b) : 1 \le a < b \le B\}\):
+
+  \begin{itemize}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \tightlist
+    \item
+      Piecewise-constant per-bin foreground IA (one radial slice per bin): Each foreground bin \(a \in \{1,\dots,B-1\}\) spans a subspace of dimension \(\le 1\), giving total foreground \(GI\) rank \(\le B - 1\) and excess overdetermination dimension
+      \[\ge \binom{B}{2} - (B - 1) \;=\; \binom{B-1}{2} \qquad (0\text{ for }B=2;\;\;\ge 1\text{ for }B\ge 3), \tag{3.10a}\]
+      with equality for generic positive-measure bins.
+    \end{enumerate}
+  \item
+    \begin{enumerate}
+    \def\labelenumii{(\alph{enumii})}
+    \setcounter{enumii}{1}
+    \tightlist
+    \item
+      Arbitrary continuous radial foreground IA (\(P_{\delta I}(\ell,\chi)\) unrestricted inside every bin, apart from integrability of the weighted radial moments \(I_0^{(a)}, I_1^{(a)}\) in the proof): For every strictly background bin \(b > a\), on \(\chi \in [\chi_{a-1}, \chi_a]\) the flat-FLRW lensing kernel reduces identically to
+      \[q_b(\chi) \;=\; F(\chi)\big(1 - \chi\,\mu_b\big), \qquad F(\chi) := \frac{3\Omega_m H_0^2}{2c^2}\frac{\chi}{a(\chi)}, \quad \mu_b := \int_{\chi_{b-1}}^{\chi_b} \frac{n_b(\chi')}{\chi'}\,d\chi'. \tag{3.10b}\]
+      Therefore the cross-bin foreground vector \(b \mapsto C_\ell^{GI,ab}\) (\(b > a\)) lies inside the subspace \(\operatorname{span}\{\mathbf{1}_{b>a},\; \boldsymbol{\mu}_{b>a}\}\) of dimension \(\le \min(2, B-a)\) regardless of how arbitrarily \(P_{\delta I}(\ell,\chi)\) varies within \([\chi_{a-1},\chi_a]\). Summing over \(a = 1,\dots,B-1\) caps total continuous-radial foreground \(GI\) rank at \(\le 2(B-2) + 1 = 2B - 3\) and yields radial-variation-immune excess overdetermination dimension
+      \[\ge \binom{B}{2} - (2B - 3) \;=\; \binom{B-2}{2} \qquad (0\text{ for }B \le 3;\;\;\ge 1\text{ for all }B \ge 4;\;\;28\text{ at }B=10), \tag{3.10c}\]
+      with exact equality for generic positive-measure ordered bins (since \(1\) and \(\chi\) are linearly independent on any positive-measure interval \([\chi_{a-1},\chi_a]\) and strictly ordered bins satisfy \(\mu_2 > \mu_3 > \dots > \mu_B > 0\)).
+    \end{enumerate}
+  \end{itemize}
+\end{enumerate}
+
+\emph{Dual-Cone Embedding of Geometric Nulling.} Consider the matching angular design, in which the data vector consists of the angular spectra themselves and the \(GI\) blocks of Theorem 2 use the same radial discretization as the nulling construction. Every linear nulling vector \(\mathbf{v}\) supported on off-diagonal pairs (\(a < b\)) and orthogonal to the foreground \(GI\) subspace of that discretization satisfies \(\mathbf{v}^\top \mathbf{C}_\ell^{GI} = 0\) and \(\mathbf{v}^\top \mathbf{C}_\ell^{II} = 0\) identically; consequently \((\boldsymbol{\lambda}, \mathbf{t}) = (c\,\mathbf{L}^\top\mathbf{v}, \mathbf{0})\) (\(c \in \mathbb{R}\)) is \emph{dual-feasible} in Theorem 2 Eq. (3.4) (attaining the boundary equalities \(\boldsymbol{\lambda}^\top\mathbf{w}_{II,b}=0\)), showing that Joachimi \& Schneider (2008) geometric nulling sits inside the dual cone of our SDP. The continuous-radial subspace of Part 2(b) contains the foreground \(GI\) vectors of every radial discretization, whereas a null built from the one-slice-per-bin subspace of Part 2(a) need not annihilate a finer radial grid. For real-space data \(\mathbf{y} = \mathbf{H}\mathbf{s}\) obtained from the angular spectra \(\mathbf{s}\) by a linear map \(\mathbf{H}\), the same conclusion holds for \(\boldsymbol{\lambda} = c\,\mathbf{L}^\top\mathbf{u}\) whenever an observable weight \(\mathbf{u}\) satisfies \(\mathbf{H}^\top\mathbf{u} = \mathbf{v}\); such a \(\mathbf{u}\) need not exist when \(\mathbf{H}\) is not injective.
+
+\end{theorem}
+
+\begin{proof}
+
+Part 1 follows because distinct bins meet at most in a common endpoint, so \(n_a n_b = 0\) almost everywhere for \(a \neq b\). Part 2(a) counts at most \(B - 1\) foreground scalars against \(\binom{B}{2}\) cross-bin pairs. For Part 2(b), for \(\chi \in [\chi_{a-1},\chi_a]\) and \(b > a\), every \(\chi' \in \operatorname{supp}(n_b) = [\chi_{b-1},\chi_b]\) satisfies \(\chi' \ge \chi\), so \(\int_\chi^{\chi_{\max}} n_b(\chi')(1-\chi/\chi')\,d\chi' = 1 - \chi\mu_b\). Hence for any \(P_{\delta I}(\ell,\cdot)\) on \([\chi_{a-1},\chi_a]\) for which the weighted moments below converge absolutely (for example, any bounded measurable \(P_{\delta I}\), since \(n_a \in L^1\) and \(\chi^{m-2}F(\chi)\) is bounded on the bin because \(\chi_0 > 0\)),
+\[C_\ell^{GI,ab} \;=\; I_0^{(a)} \cdot 1 \;-\; I_1^{(a)} \cdot \mu_b \qquad \forall\, b > a, \qquad I_m^{(a)} := \int_{\chi_{a-1}}^{\chi_a}\chi^m F(\chi)n_a(\chi)P_{\delta I}\!\left(\frac{\ell+\tfrac{1}{2}}{\chi},\chi\right)\frac{d\chi}{\chi^2},\]
+so bin \(a \le B-2\) contributes rank \(\le 2\) and bin \(a = B-1\) rank \(\le 1\), giving total rank \(\le 2B - 3\) and codimension \(\ge \binom{B}{2}-(2B-3) = \binom{B-2}{2}\). On any positive-measure foreground bin \([\chi_{a-1},\chi_a]\), the zeroth and first radial moments \((I_0^{(a)}, I_1^{(a)})\) span \(\mathbb{R}^2\) as \(P_{\delta I}\) varies, while strict bin ordering implies \(\mu_2 > \dots > \mu_B > 0\) so \(\mathbf{1}_{b>a}\) and \(\boldsymbol{\mu}_{b>a}\) are linearly independent for \(a \le B-2\), achieving exact equality. In the matching angular design the whitened columns of (3.4) are \(\mathbf{w} = \mathbf{L}^{-1}\mathbf{x}\), where \(\mathbf{x}\) is the corresponding column of angular spectra on the same radial grid, so \(\boldsymbol{\lambda} = c\,\mathbf{L}^\top\mathbf{v}\) gives \(\boldsymbol{\lambda}^\top\mathbf{w} = c\,\mathbf{v}^\top\mathbf{x}\). For any such off-diagonal nulling vector \(\mathbf{v}\) this yields \(\boldsymbol{\lambda}^\top\mathbf{w}_{GI,b} = \boldsymbol{\lambda}^\top\mathbf{w}_{II,b} = \boldsymbol{\lambda}^\top\mathbf{w}_{II,b}^B = 0\) on every block (the \(II\) and B-mode columns are diagonal by Part 1), so \((\boldsymbol{\lambda}, \mathbf{0})\) satisfies every dual constraint in (3.4). For real-space data the columns are \(\mathbf{L}^{-1}\mathbf{H}\mathbf{x}\), and \(\boldsymbol{\lambda} = c\,\mathbf{L}^\top\mathbf{u}\) gives \(\boldsymbol{\lambda}^\top\mathbf{L}^{-1}\mathbf{H}\mathbf{x} = c\,(\mathbf{H}^\top\mathbf{u})^\top\mathbf{x} = c\,\mathbf{v}^\top\mathbf{x}\) whenever \(\mathbf{H}^\top\mathbf{u} = \mathbf{v}\).
+\end{proof}
+
+\begin{remark}[Stage-IV forecast diagnostic]
+
+Under realistic photo-\(z\) scatter \(\sigma_z > 0\) and shape noise \(\sigma_e^2/\bar{n}_i\), both the \(GI\) projector and auto-columns evolve smoothly with \(\sigma_z\); Section 7.3 evaluates both local wall steepness \(\Delta\chi^2(A=1.05)\) and direct profiled \(\Delta\chi^2 \le 4\) interval widths across \(B\), \(\sigma_{z0}\), and 10-bin partitions as numerical survey-design diagnostics.
+
+\end{remark}
+
+\section{Data Provenance, Upstream Covariance Audit, and Exact Scaled SDP Methodology}
+
+\subsection{Four Official Stage-III Datasets and Upstream KiDS-1000 Covariance Catch}
+
+We audit four public Stage-III weak-lensing releases:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{DES Y3 \(3\times 2\mathrm{pt}\) (Abbott et al.~2022; Amon et al.~2022; Secco et al.~2022):} Official MagLim \(3\times 2\mathrm{pt}\) release (covariance verified full rank \(1{,}000/1{,}000\), zero nonpositive eigenvalues) with \(4\) source bins (\(\xi_+,\xi_-\)), \(4\) fiducial MagLim lens bins (\(\gamma_t, w\)), and \(1{,}000\) official photo-\(z\) realizations. Cosmic-shear cuts (\(\xi_+ \ge 8'\), \(\xi_- \ge 40'\)) and official DES Y3 physical comoving cuts (\(R_{\min} = 6\,\mathrm{Mpc}/h\) for \(\gamma_t\), \(8\,\mathrm{Mpc}/h\) for \(w\); Krause et al.~2021) retain \(230\) cosmic-shear points and \(469\) \(3\times 2\mathrm{pt}\) points (\(230\) shear, \(196\) \(\gamma_t\), \(43\) \(w\)).
+\item
+  \textbf{KiDS-1000 --- Authoritative Leiden DR4 BlindC Release (Asgari et al.~2021) and Upstream Data-Integrity Catch:} Independent rank and block-structure verification on the public unified TXPipe Stage-III SACC release (Zenodo 6983861, Longley et al.~2022, 2023) uncovered a severe upstream bug in its KiDS-1000 covariance extension: the identical \(135\times 135\) quadrant was duplicated across all four blocks (\(\|C_{00}-C_{11}\|/\|C_{00}\| = 0.00\), \(\|C_{00}-C_{01}\|/\|C_{00}\| = 1.27\times 10^{-17}\)), collapsing the \(270\times 270\) covariance to \emph{rank \(135/270\)} (\(135\) exact zero eigenvalues). We discarded that corrupted file and replaced it with the authoritative \emph{Leiden DR4 KiDS-1000 BlindC} two-point release (Asgari et al.~2021), independently verified at \emph{full rank \(270/270\)} (\(\lambda_{\min} = 1.67\times 10^{-14} > 0\)), yielding \(120\) points across \(5\) tomographic bins on \(\xi_+ \ge 8'\), \(\xi_- \ge 40'\).
+\item
+  \textbf{HSC Y1 (Hikage et al.~2019; Longley et al.~2023):} Verified full rank \(620/620\) (\(4\) source bins, \(270\) points on \(\xi_+ \ge 8'\), \(\xi_- \ge 40'\)).
+\item
+  \textbf{DES Y1 (Troxel et al.~2018; Longley et al.~2023):} Verified full rank \(400/400\) (\(4\) source bins, \(230\) points on \(\xi_+ \ge 8'\), \(\xi_- \ge 40'\)).
+\end{enumerate}
+
+\subsection{Exact Boltzmann Cosmology, Diagonal Congruence Scaling, and Linearized Nuisance Covariance}
+
+All fiducial nonlinear matter power spectra \(P_{\delta\delta}(k, z)\) use \emph{CAMB} Boltzmann transfer functions with \emph{HMCode-2020} (Mead et al.~2021) at Planck 2018 flat-\(\Lambda\)CDM (\(\Omega_m = 0.315\), \(\Omega_b = 0.0493\), \(H_0 = 67.36\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\), \(n_s = 0.9649\), \(\sigma_8 = 0.81061\), \(S_8^{\mathrm{Planck}} = 0.83063\); Planck Collaboration 2020), supplemented by 10 exact nonlinear CAMB + HMCode-2020 recomputations varying \(A_s\) at fixed \(\Omega_m = 0.315\) across true top-hat \(S_8 \in [0.6950, 0.8511]\) and exact 2D CAMB scans across \(\Omega_m \in [0.24, 0.40]\). Real-space correlations integrate \(1{,}200\) log-spaced multipoles \(\ell \in [2, 5000]\) with alias-free Hankel transforms (\(J_0, J_2, J_4\)) and explicit E/B separation across \(K = 60\) \((\ell, z)\) blocks (\(6\) log-\(\ell\) bands \(\times\) \(10\) redshift slices, partition-of-unity fidelity \(< 2\times 10^{-7}\)).
+
+\textbf{Numerical Conditioning Repair (Diagonal Congruence Scaling):} In DES Y3 \(3\times 2\mathrm{pt}\), raw whitened forward columns for galaxy clustering (\(W_{gg}\)) versus intrinsic-shear auto-correlations (\(W_{II}^E\)) span \(13\) orders of magnitude (\(1.49\times 10^{-9}\) to \(1.75\times 10^4\)). Solving the unscaled \(3\times 3\) SDP directly causes interior-point solvers to stall \(+10.13\) in \(\chi^2\) above the true minimum (\(570.84\) vs.~\(560.71\) at Planck \(A=1\)). Applying exact diagonal congruence scaling \(\mathbf{M}_b = \mathbf{D}_b \widetilde{\mathbf{M}}_b \mathbf{D}_b\) with \(D_{b,11} = 1\) (preserving \(M_{b,11} = A\) identically while normalizing active column norms to unity) eliminates this \(10^{13}\) conditioning stall and achieves close primal--dual agreement (\(\mathrm{Primal} - \mathrm{Dual} \le 8.5\times 10^{-6}\), platform-invariant KKT residual \(\le 1.4\times 10^{-12}\)) across all six benchmark points.
+
+For DES Y3 nuisance sensitivity analyses, we construct a linearized effective covariance \(\boldsymbol{\Sigma}_{\mathrm{eff}} = \boldsymbol{\Sigma} + \boldsymbol{\Sigma}_{nz} + \boldsymbol{\Sigma}_m\) by adding the empirical template covariance of \(200\) official photometric-redshift realizations and official per-bin multiplicative shear calibration priors (\(\sigma_m = [0.0091, 0.0078, 0.0076, 0.0076]\), Amon et al.~2022) evaluated at the fiducial signal to the shear covariance block, while fixing MagLim lens magnification coefficients to their measured fiducial values \(C_{\mathrm{mag}} = [0.42, 0.30, 1.76, 1.94]\) (Elvin-Poole et al.~2023) inside the \(\gamma_t\) and \(w\) linear operators (without marginalizing prior uncertainties on \(C_{\mathrm{mag}}\)).
+
+\section{Hostile Controls and Matched-Design Exact Interior-Point Calibration}
+
+Every live Stage-III test (all seven single-survey and pooled tests, including both bare single-survey DES Y3 statistics) and every one of its \(N_{\mathrm{MC}} = 500\) Monte Carlo mocks is evaluated at both endpoints using the \emph{literally identical ordinary} scaled interior-point Clarabel continuous-\(A\) mock-worker solver (\texttt{tol\ =\ 1e-9}, \(\chi^2_{\mathrm{SDP}}(A=1) - \min_{A \in [A_{\min}, A_{\max}]} \chi^2_{\mathrm{SDP}}(A)\)), identical covariance matrix, identical \((\ell, z)\) block discretization, and identical common-\(A\) joint profiling across multi-survey combinations (witness-derived objective differences are archived under separate diagnostic keys and never overwrite calibration statistics). We disclose the exact mock null mean of each suite explicitly:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(2\times 2\) cosmic-shear NLA suites} (DES Y3 bare/nuis, KiDS-1000, HSC Y1, and pooled shear): redshift-dependent NLA coupling \(f_{\mathrm{IA}}(z) = -A_{\mathrm{IA}}\,C_1\rho_{\mathrm{crit}}\Omega_m / D(z)\) with standard sign convention \emph{\(A_{\mathrm{IA}} = +1.5\)} (\(f_{\mathrm{IA}}(z) = -1.5\times 0.0134\,\Omega_m/D(z)\), producing negative \(GI\)); the pure-shear null uses \(A_{\mathrm{IA}} = 0\).
+\item
+  \textbf{\(3\times 3\) DES Y3 \(3\times 2\mathrm{pt}\) suites} (bare, linearized nuisances, and the DES Y3 \(3\times 2\mathrm{pt}\) leg of pooled \(3\times 2\mathrm{pt}\)): constant block alignment coupling \emph{\(f_{\mathrm{IA}} = -0.015\)} across all 60 blocks with fiducial linear galaxy bias \emph{\(b_g = 1.65\)} and cross-correlation coefficient \(r = \sqrt{0.96}\) (\(m_{33,b} = b_g^2/0.96 = 2.8359\)).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Hostile controls and matched-design null suites (Section 5): empirical quantiles of the test statistic over $N_{\mathrm{MC}}$ mock draws.}\label{tab:controls}
+\begin{tabular}{L{1.75in}L{0.95in}R{0.42in}L{1.62in}L{1.3in}}
+\toprule
+Control / Matched-Design Null Suite & SDP Mode & Trials ($N_{\mathrm{MC}}$) & Empirical Quantiles $(q_{50}, q_{68.27}, q_{95}, q_{95.45}, q_{99.73})$ & Control / Calibration Summary \\
+\midrule
+Extreme AGN feedback (HMCode-2020, $\log_{10} T_{\mathrm{AGN}} = 8.3$) on $\widetilde{\mathcal{K}}_{\mathcal{B}}$ & Pure-shear cone & $100$ & $\mathrm{med}\,\chi^2 = 210.3$ ($230$ dof) & $0/100$ ($0.0\%$) FP ($>3\sigma$ threshold $294.3$) \\
+Non-NLA B-mode PSD stress test (scale-dependent alignment + $P_{II}^B > 0$) with $H_B$ & $2\times 2 + B$ & $200$ & $(2.80, 4.11, 8.38, 8.99, 17.49)$ & $4/200$ ($2.0\%$) $> q_{95,\mathrm{NLA}}$, $1/200$ ($0.5\%$) $> q_{99.73,\mathrm{NLA}}$ \\
+Same non-NLA B-mode PSD stress test without $H_B$ ($P_{II}^B \equiv 0$) & $2\times 2$ (no $B$) & $200$ & $(3.65, 5.03, 9.37, 10.02, 18.80)$ & Tail inflated ($2/200 > q_{99.73,\mathrm{NLA}}$) without $H_B$ \\
+DES Y3 $2\times 2$ bare --- pure shear null ($A_{\mathrm{IA}} = 0$) & $2\times 2 + B$ & $500$ & $(2.09, 3.25, 6.53, 6.85, 10.36)$ & $1.70\times$ wider than $\chi_1^2$ ($q_{95}=3.84$) \\
+DES Y3 $2\times 2$ bare --- strong NLA null ($A_{\mathrm{IA}} = +1.5$, neg. $GI$) & $2\times 2 + B$ & $500$ & $(3.73, 5.23, 9.88, 9.93, 14.34)$ & $2.57\times$ wider than $\chi_1^2$ \\
+DES Y3 $2\times 2$ linearized nuisances --- strong NLA null ($A_{\mathrm{IA}} = +1.5$) & $2\times 2 + B$ & $500$ & $(3.54, 5.20, 10.13, 10.21, 15.97)$ & Matched $\boldsymbol{\Sigma}_{\mathrm{eff}}$ benchmark null \\
+DES Y3 $3\times 3$ $3\times 2\mathrm{pt}$ bare --- ($f_{\mathrm{IA}}=-0.015, b_g=1.65, r=\sqrt{0.96}$) & $3\times 3 + B$ & $500$ & $(0.33, 0.76, 3.16, 3.23, 6.66)$ & Near-$\chi_1^2$ benchmark quantiles \\
+DES Y3 $3\times 3$ $3\times 2\mathrm{pt}$ linearized nuisances --- ($f_{\mathrm{IA}}=-0.015, b_g=1.65$) & $3\times 3 + B$ & $500$ & $(0.33, 0.73, 2.73, 2.74, 6.43)$ & Near-$\chi_1^2$ benchmark quantiles \\
+3-Survey Pooled Shear (DES Y3 + KiDS + HSC, common $A$, NLA $A_{\mathrm{IA}}=+1.5$) & $3\times (2\times 2+B)$ & $500$ & $(7.96, 9.98, 16.05, 16.14, 24.26)$ & Matched common-$A$ block-diagonal null \\
+3-Survey Pooled $3\times 2\mathrm{pt}$ (bare) + KiDS + HSC (common $A$) & $3\times 3 + 2\times(2\times 2)$ & $500$ & $(1.57, 2.84, 6.50, 6.62, 10.93)$ & Matched common-$A$ block-diagonal null \\
+3-Survey Pooled $3\times 2\mathrm{pt}$ (nuis) + KiDS + HSC (common $A$) & $3\times 3 + 2\times(2\times 2)$ & $500$ & $(1.61, 2.49, 6.50, 6.79, 9.81)$ & Matched common-$A$ block-diagonal null \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Calibration \& Scope Findings:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Cone vs.~Fixed-Template Baryonic Sensitivity:} On the shape-free pure-shear cone \(\widetilde{\mathcal{K}}_{\mathcal{B}}\), extreme AGN feedback (HMCode-2020, \(\log_{10} T_{\mathrm{AGN}} = 8.3\)) yields \(0/100\) false positives (noiseless \(\chi^2_{\widetilde{\mathcal{K}}_{\mathcal{B}}} = 0.62\), median noisy \(\chi^2 = 210.3\) vs.~\(294.3\) \(3\sigma\) threshold). Because the fixed-template \(2\times 2\) SDP fixes the shape of \(P_{\delta\delta}(k, z)\) to the dark-matter-only Planck template, Theorem 1's baryonic invariance does \emph{not} transfer identically to fixed-template \(S_{8,\mathrm{lin}}\): evaluating the noiseless extreme-AGN shear vector directly in the fixed-template DES Y3 \(2\times 2\) SDP yields \(\chi^2(A=1) = 0.735\) and \(\Delta\chi^2(A=1) = 0.344\) (far below \(q_{95} = 9.88\)), while shifting the best-fit template amplitude to \(A = 0.8666\) (\(S_{8,\mathrm{lin}} = 0.7732\), \(\Delta S_{8,\mathrm{lin}} = -0.0574\)).
+\item
+  \textbf{B-Mode Stress Test \& Sharp \(2\times 2\) vs.~\(3\times 3\) Tail Contrast:} The non-NLA B-mode PSD stress test (scale-dependent alignment plus positive E/B quadratic spectra, distinct from full perturbation-theory TATT loop integrals, scored against the matched strong-NLA \(A_{\mathrm{IA}}=+1.5\) thresholds \(q_{95,\mathrm{NLA}}=9.88\) and \(q_{99.73,\mathrm{NLA}}=14.34\)) confirms that explicit \(H_B\) B-mode channels tighten tail behavior (\(q_{95} = 8.38\) vs.~\(9.37\), with \(4/200 = 2.0\% < 5\%\) above \(q_{95,\mathrm{NLA}}\)). Across \(N_{\mathrm{MC}}=500\) exact Clarabel draws, \(2\times 2\) cosmic shear shows heavily inflated non-\(\chi_1^2\) tails (\(q_{95}=9.88\text{--}10.13\)) due to its flat tangent basin, whereas the opposing \(3\times 3\) \(3\times 2\mathrm{pt}\) pinch yields sharp benchmark quantiles (\(q_{50}=0.33\), \(q_{95}=2.73\text{--}3.16\)).
+\end{enumerate}
+
+\section{Four-Survey Stage-III Empirical Audit}
+
+\subsection{Tolerance-Verified Numerical Primal--Dual Optimality Checks \& Best-Fit Witnesses}
+
+Every one of the six fixed-\(A\) benchmark points in Table 2 exports both a complete primal witness (\(\{\mathbf{M}_b, \gamma_b^B\}\) whose whitened residual and PSD eigenvalues are recomputed directly from the forward operators without any SDP solver) and a numerical dual witness \((\mathbf{z}, \{\mathbf{Z}_b\})\) evaluated under explicit IEEE-754 floating-point tolerances (these are close numerical primal--dual optimality checks rather than exact rational-arithmetic lower-bound proofs). Computing the unified KKT residual identically via platform-invariant compensated summation (\texttt{math.fsum}) in our offline verifier as \(\mathrm{KKT}_{\mathrm{res}} := \max_{\text{stationarity}} + \max_{\text{dual feas. viol.}}\)---with exact-dyadic GI stationarity residuals independently verified \(\le 2.2\times 10^{-14}\) across all six points (peaking at \(2.17\times 10^{-14}\) on DES Y3 \(3\times 3\) Planck)---all six fixed-\(A\) points achieve primal--dual agreement within \([2.5\times 10^{-7}, 8.5\times 10^{-6}]\):
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{Tolerance-verified numerical primal--dual checks at the six fixed-$A$ benchmark points (Section 6.1).}\label{tab:primal-dual}
+\begin{tabular}{L{1.15in}R{0.32in}L{0.42in}R{0.64in}R{0.6in}R{0.6in}R{0.6in}R{0.6in}L{0.91in}}
+\toprule
+Official Stage-III Survey \& Benchmark Point & Points ($D$) & SDP Mode & Recomputed Primal $\chi^2$ & Numerical Dual $\chi^2$ & Primal $-$ Dual Gap & Unified KKT Residual & Exact-Dyadic GI Max & Note / Contrast \\
+\midrule
+DES Y3 Cosmic Shear (Planck $A=1$) & $230$ & $2\times 2+B$ & $223.052990$ & $223.052990$ & $+4.28\times 10^{-7}$ & $4.74\times 10^{-13}$ & $1.99\times 10^{-14}$ & No-PSD ($II=0$): $185.11$ ($+37.94$ wall) \\
+DES Y3 $3\times 2\mathrm{pt}$ (Planck $A=1$, scaled) & $469$ & $3\times 3+B$ & $560.707896$ & $560.707888$ & $+8.47\times 10^{-6}$ & $3.13\times 10^{-13}$ & $2.17\times 10^{-14}$ & Unscaled stalled at $570.84$ ($+10.13$ stall) \\
+DES Y3 $3\times 2\mathrm{pt}$ (Low $S_{8,\mathrm{lin}}=0.70$, scaled) & $469$ & $3\times 3+B$ & $604.631541$ & $604.631538$ & $+3.08\times 10^{-6}$ & $1.39\times 10^{-12}$ & $1.09\times 10^{-14}$ & Lower pinch ($+52.82$ above $S_{8,\mathrm{lin}}=0.7941$) \\
+KiDS-1000 (Leiden DR4 BlindC, rank 270/270) & $120$ & $2\times 2+B$ & $108.324370$ & $108.324370$ & $+2.45\times 10^{-7}$ & $6.15\times 10^{-14}$ & $3.55\times 10^{-15}$ & Replaces corrupted rank-135 SACC \\
+HSC Y1 (rank 620/620) & $270$ & $2\times 2+B$ & $280.525714$ & $280.525713$ & $+4.02\times 10^{-7}$ & $6.20\times 10^{-14}$ & $4.62\times 10^{-15}$ & Tolerance-verified numerical check \\
+DES Y1 (rank 400/400) & $230$ & $2\times 2+B$ & $218.336624$ & $218.336624$ & $+2.69\times 10^{-7}$ & $6.00\times 10^{-14}$ & $2.47\times 10^{-15}$ & Tolerance-verified numerical check \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition, exporting the two best-fit primal witnesses for bare DES Y3 under separate diagnostic keys enables solver-free offline verification of the tolerance-verified numerical \(\Delta\chi^2\) estimates \(\chi^2_{\mathrm{dual}}(A=1) - \chi^2_{\mathrm{primal}}(A_{\mathrm{best}})\) (without altering the ordinary-solver matched calibration statistics in Table 3, where DES Y3 \(2\times 2\) bare gives \(12.346566\) and DES Y3 \(3\times 3\) bare gives \(8.892307\)):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{DES Y3 \(2\times 2\) bare:} \(A_{\mathrm{best}} = 0.706770\) (\(S_{8,\mathrm{lin}} = 0.6983\)), \(\chi^2_{\min} = 210.706424 \implies \Delta\chi^2_{\mathrm{est}} = 12.346565\);
+\item
+  \textbf{DES Y3 \(3\times 3\) bare:} \(A_{\mathrm{best}} = 0.914059\) (\(S_{8,\mathrm{lin}} = 0.7941\)), \(\chi^2_{\min} = 551.815593 \implies \Delta\chi^2_{\mathrm{est}} = 8.892294\).
+\end{itemize}
+
+\subsection{\texorpdfstring{Widened Stage-III Fixed-Template Profiles, Exact Nonlinear-CAMB \(S_8\) Mapping, and 2D \((\Omega_m, S_{8,\mathrm{lin}})\) Scan}{Widened Stage-III Fixed-Template Profiles, Exact Nonlinear-CAMB S\_8 Mapping, and 2D (\textbackslash Omega\_m, S\_\{8,\textbackslash mathrm\{lin\}\}) Scan}}
+
+Table 3 reports the exact scaled interior-point SDP profiles and matched \(N_{\mathrm{MC}} = 500\) benchmark \(p\)-values across all four Stage-III surveys and their common-\(A\) three-survey combinations. All DES Y3 \(2\times 2\) profile scans are widened down to \(A = 0.005\) (\(S_{8,\mathrm{lin}} = 0.06\)), strictly bracketing both upper and lower crossings with zero scan-edge truncation and confirming empirical convexity in \(A\) (Theorem 2 Part 1). Intervals are linearly interpolated from the continuous \(\chi^2_{\min}\) using the fixed Planck-point matched null quantile thresholds (\(q_{68.27}, q_{95}\)) and are therefore labeled \emph{reference-threshold profile regions} rather than pointwise Neyman-inverted confidence intervals (note that on the coarse \(0.05\) step between \(S_{8,\mathrm{lin}}=0.50\) and \(0.55\), linear chord interpolation on a convex profile is conservative by \(\approx 0.002\text{--}0.003\) relative to cubic-spline interpolation, which yields lower \(95\%\) crossings \(\approx 0.5224\) bare and \(0.5196\) nuisances).
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{Fixed-template $S_{8,\mathrm{lin}}$ profiles and matched $N_{\mathrm{MC}}=500$ benchmark $p$-values (Section 6.2). Regions are reference-threshold profile regions, not Neyman-inverted confidence intervals.}\label{tab:profiles}
+\begin{tabular}{L{1.15in}L{1.22in}R{0.42in}L{0.95in}L{0.95in}R{0.52in}R{0.62in}}
+\toprule
+Survey / Combination & Probe \& Covariance & Best $S_{8,\mathrm{lin}}$ & $68.27\%$ Ref. Region (Width) & $95\%$ Ref. Region (Width) & $\Delta\chi^2(A=1)$ & Matched $p_{\mathrm{cal}}$ ($N=500$) \\
+\midrule
+DES Y3 & Cosmic shear ($2\times 2$, bare) & $0.6983$ & $[0.5712, 0.7952]$ ($0.2240$) & $[0.5246, 0.8213]$ ($0.2967$) & $+12.35$ & $0.0200$ ($10/501$) \\
+DES Y3 & Cosmic shear ($2\times 2$, linearized nuis) & $0.7016$ & $[0.5722, 0.7971]$ ($0.2249$) & $[0.5216, 0.8247]$ ($0.3031$) & $+11.59$ & $0.0319$ ($16/501$) \\
+DES Y3 & $3\times 2\mathrm{pt}$ ($3\times 3$, bare) & $0.7941$ & $[0.7834, 0.8048]$ ($0.0215$) & $[0.7720, 0.8160]$ ($0.0439$) & $+8.89$ & $0.0040$ ($2/501$) \\
+DES Y3 & $3\times 2\mathrm{pt}$ ($3\times 3$, linearized nuis) & $0.8027$ & $[0.7912, 0.8142]$ ($0.0230$) & $[0.7805, 0.8249]$ ($0.0444$) & $+4.31$ & $0.0180$ ($9/501$) \\
+KiDS-1000 (Leiden DR4) & Cosmic shear ($2\times 2$, bare) & $0.6825$ & --- & --- & $+9.99$ & --- \\
+HSC Y1 & Cosmic shear ($2\times 2$, bare) & $0.7263$ & --- & --- & $+4.57$ & --- \\
+DES Y1 & Cosmic shear ($2\times 2$, bare) & $0.6677$ & --- & --- & $+11.36$ & --- \\
+3-Survey Pooled (DES Y3 + KiDS + HSC) & Cosmic shear (common $A$, free IA/survey) & $0.7077$ & --- & --- & $+26.60$ & $0.0040$ ($2/501$) \\
+3-Survey Pooled (DES Y3 $3\times 2\mathrm{pt}$ bare + KiDS + HSC) & Joint $3\times 2\mathrm{pt}$ + shear (common $A$) & $0.7831$ & --- & --- & $+17.85$ & $0.0020$ ($1/501$) \\
+3-Survey Pooled (DES Y3 $3\times 2\mathrm{pt}$ nuis + KiDS + HSC) & Joint $3\times 2\mathrm{pt}$ + shear (common $A$) & $0.7885$ & --- & --- & $+12.14$ & $0.0040$ ($2/501$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four empirical findings stand out:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\(6.76\times\text{--}6.82\times\) Compression from the Two-Sided \(3\times 3\) Pinch:} Adding DES Y3 galaxy--galaxy lensing and clustering without any parametric bias model shrinks the linearly interpolated \(95\%\) reference-threshold \(S_{8,\mathrm{lin}}\) width from \(0.2967\) (\([0.5246, 0.8213]\)) to \(0.0439\) (\([0.7720, 0.8160]\), \emph{\(6.76\times\) tighter}; \(0.29670/0.04392 = 6.755\times\)) bare, and from \(0.3031\) (\([0.5216, 0.8247]\)) to \(0.0444\) (\([0.7805, 0.8249]\), \emph{\(6.82\times\) tighter}) with linearized shear nuisances.
+\item
+  \textbf{Exact 10-Point Nonlinear CAMB + HMCode-2020 Response (True Top-Hat \(S_8\) vs.~Fixed-Template \(S_{8,\mathrm{lin}}\)):} Because nonlinear power grows faster than \(\sigma_8^2\) on quasi-nonlinear scales (\(d\ln P_{\mathrm{NL}}/d\ln\sigma_8^2 \approx 1.2\text{--}1.55\)), rescaling a fixed Planck template overstates offsets from \(S_8^{\mathrm{Planck}} = 0.83063\) when read in top-hat \(S_8\) units. Recomputing full nonlinear CAMB + HMCode-2020 spectra \(P_{\mathrm{NL}}(k,z; S_8)\) by varying \(A_s\) at fixed \(\Omega_m = 0.315\) across 10 true top-hat \(S_8\) points (\(0.6950\) to \(0.8511\)) quantifies this shift directly:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{DES Y3 \(3\times 3\) bare:} lowest sampled point \(S_8 = 0.8010\) (\(\chi^2 = 553.95\), grid \(\Delta\chi^2 = 6.76\) vs.~exact Planck \(560.71\); 3-point parabolic minimum \(S_8 \approx 0.804\), \(\Delta\chi^2 \approx 6.83\), vs.~fixed-template \(8.89\) at \(S_{8,\mathrm{lin}}=0.7941\));
+  \item
+    \textbf{DES Y3 \(3\times 3\) linearized nuisances:} lowest sampled point \(S_8 = 0.8096\) (\(\chi^2 = 548.93\), grid \(\Delta\chi^2 = 2.96\) vs.~exact Planck \(551.89\); 3-point parabolic minimum \(S_8 \approx 0.811\), \(\Delta\chi^2 \approx 2.98\), vs.~fixed-template \(4.31\) at \(S_{8,\mathrm{lin}}=0.8027\));
+  \item
+    \textbf{DES Y3 \(2\times 2\) bare:} lowest sampled point \(S_8 = 0.7336\) (\(\chi^2 = 213.89\), grid \(\Delta\chi^2 = 9.16\) vs.~exact Planck \(223.05\); 3-point parabolic minimum \(S_8 \approx 0.732\), \(\Delta\chi^2 \approx 9.16\), vs.~fixed-template \(12.35\) at \(S_{8,\mathrm{lin}}=0.6983\)).
+    Thus, while \(\chi^2(A=1)\) at Planck is exact, accounting for nonlinear scale-dependent response shifts single-survey DES Y3 \(3\times 2\mathrm{pt}\) with linearized nuisances closer to Planck concordance (\(\Delta\chi^2 \approx 2.96\text{--}2.98\)).
+  \end{itemize}
+\item
+  \textbf{2D \((\Omega_m, S_{8,\mathrm{lin}})\) Scan:} Across the 7-point \(\Omega_m \in [0.24, 0.40]\) CAMB scan of bare DES Y3 \(3\times 2\mathrm{pt}\), \(\Omega_m = 0.315\) is the \emph{lowest sampled point} (\(\chi^2_{\min} = 551.93\) at \(S_{8,\mathrm{lin}} = 0.790\)), with \(\Omega_m = 0.34\) nearly degenerate at \(+0.16\) (\(\chi^2 = 552.09\)), rising \(+4.54\) at \(\Omega_m = 0.30\), \(+8.92\) at \(0.37\), \(+23.26\) at \(0.40\), \(+29.69\) at \(0.27\), and \(+89.25\) at \(0.24\) (where the \(\Omega_m=0.24\) row minimum sits at the scan boundary \(S_{8,\mathrm{lin}} = 0.86\), so \(+89.25\) is an upper bound on the \(\Omega_m=0.24\) profile minimum).
+\item
+  \textbf{Block-Diagonal Three-Survey Pooled Benchmark:} Pooling DES Y3, Leiden KiDS-1000, and HSC Y1 under a single shared amplitude \(A\) with independent \(K=60\) nonparametric IA matrices per survey yields block-diagonal benchmark \(p_{\mathrm{cal}} = 0.0040\) (\(\Delta\chi^2 = +26.60\), shear), \(p_{\mathrm{cal}} = 0.0020\) (\(\Delta\chi^2 = +17.85\), \(3\times 2\mathrm{pt}\) bare), and \(p_{\mathrm{cal}} = 0.0040\) (\(\Delta\chi^2 = +12.14\), \(3\times 2\mathrm{pt}\) nuisances). Because DES Y3 and KiDS-1000 overlap by \(471\,\mathrm{deg}^2\) (\(8\%\) of DES, \(32\%\) of KiDS; DES \& KiDS Collaborations 2023) and HSC Y1 partially overlaps northern KiDS-1000 (Longley et al.~2023), these are block-diagonal working-model benchmarks rather than bounds on overlap-aware \(p\)-values (Open Question 8.2).
+\end{enumerate}
+
+\subsection{\texorpdfstring{Finite-Block Free Matter Spectrum (\(P_{\delta\delta} \ge 0\)) and \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) Cone Tests}{Finite-Block Free Matter Spectrum (P\_\{\textbackslash delta\textbackslash delta\} \textbackslash ge 0) and \textbackslash widetilde\{\textbackslash mathcal\{K\}\}\_\{\textbackslash mathcal\{B\}\} Cone Tests}}
+
+Allowing all \(K=60\) matter-power block amplitudes \(a_b \ge 0\) to vary freely inside \(\mathbf{M}_b \succeq 0\) (an inner approximation to the continuum PSD cone) subject only to physical lensing-kernel weighting yields a strictly bounded DES Y3 lensing-weighted effective clustering observable (\(\chi^2_{\mathrm{floor}} = 202.18\)). Applying the current strong-NLA fixed reference thresholds \(\Delta\chi^2 \le q_{68.27} = 5.23\) and \(\Delta\chi^2 \le q_{95} = 9.88\) (illustrative fixed thresholds matched directly to the regeneration script rather than a separate calibration for the free-matter statistic) yields \(S_8^{\mathrm{eff}} \in [0.304, 1.720]\) (\(A_{\mathrm{eff}} \in [0.134, 4.289]\)) and \(S_8^{\mathrm{eff}} \in [0.267, 1.939]\) (\(A_{\mathrm{eff}} \in [0.103, 5.447]\)), respectively. Finite-design pure-shear cone tests \(\widetilde{\mathcal{K}}_{\mathcal{B}}\) give \(\chi^2_{\widetilde{\mathcal{K}}_{\mathcal{B}}} = 226.83/230\) (DES Y3), \(111.29/120\) (KiDS-1000), \(306.79/270\) (HSC Y1), and \(223.23/230\) (DES Y1), showing no \(>3\sigma\) Borell--TIS violation of fixed-background pure shear.
+
+\section{Gauge-Breaking Toy Forecast, Curved-Sky Non-Limber Audit, and Stage-IV Bin Design}
+
+\subsection{\texorpdfstring{Restricted Low-Redshift (\(z \le 2.8\)) Fiducial \(6\times 2\mathrm{pt}\) Toy Forecast}{Restricted Low-Redshift (z \textbackslash le 2.8) Fiducial 6\textbackslash times 2\textbackslash mathrm\{pt\} Toy Forecast}}
+
+To illustrate Theorem 3 Part 3 in a controlled low-redshift toy experiment, we generate a noiseless fiducial \(3\times 2\mathrm{pt} + \mathrm{CMB\text{-}lensing}\) signal anchored at \(S_{8,\mathrm{lin}}^{\mathrm{true}} = 0.776\) under DES Y3 geometry with fiducial linear galaxy bias \(b_g = 1.65\) and constant alignment \(f_{\mathrm{IA}} = -0.015\), augmented by independent CMB lensing (\(5\%\) per-bandpower \(\kappa\kappa\) auto-spectrum precision, total \(S/N \approx 40\), and \(18\%\) per-bandpower \(\kappa\gamma/\kappa g\) cross-spectrum precision, total \(S/N \approx 16\)). Specifically, this restricted toy operator truncates the \(\kappa\kappa\) radial integral at the survey redshift grid (\(z \le 2.8\), rather than last scattering) and models \(\kappa\times g\) with the intrinsic galaxy-count term (omitting lens magnification in \(\kappa\times g\)), while enforcing \emph{zero parametric IA or galaxy-bias assumptions} inside the convex SDP. Widening the shear profile scan down to \(S_{8,\mathrm{lin}} = 0.06\) strictly brackets all three linearly interpolated \(\Delta\chi^2 \le 4\) intervals on both sides:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(2\times 2\) Cosmic Shear only:} \([0.5599, 0.8089]\) (width \(0.2490\), strictly closed);
+\item
+  \textbf{\(3\times 3\) \(3\times 2\mathrm{pt}\) (nonparametric SDP, no parametric IA or bias model):} \([0.7293, 0.8067]\) (width \(0.0774\), \emph{\(3.22\times\) tighter than shear});
+\item
+  \textbf{\(6\times 2\mathrm{pt}\) (\(3\times 3\) SDP + restricted low-\(z\) IA-free CMB lensing):} \([0.7622, 0.7882]\) (width \(0.0260\), \emph{\(9.59\times\) tighter than shear} and \emph{\(2.98\times\) tighter than \(3\times 2\mathrm{pt}\)}).
+\end{itemize}
+
+\subsection{Exact Inside-Integral Curved-Sky Non-Limber Operator-PSD Audit}
+
+To audit Theorem 4 Part 1 directly in the separable scalar-convergence and gradient-shear E-mode regime (distinct from full non-separable tensor TATT), we integrate the exact Kilbinger et al.~(2017) spherical-Bessel transfer kernels---with \((k\chi)^{-2}\) evaluated \emph{inside each radial leg} on \(2{,}400\) radial nodes \(\times\) \(4{,}000\) linear wavenumber points (\(k \in [5\times 10^{-4}, 0.40]\,\mathrm{Mpc}^{-1}\)) and flat-\(\Lambda\)CDM linear growth \(D(z)\) across the four DES Y3 tomographic bins, comparing against the standard unweighted Limber integral \(C_\ell^{\mathrm{Lim}} = \int q_i q_j P_{\delta\delta}((\ell+\tfrac{1}{2})/\chi, \chi)\frac{d\chi}{\chi^2}\):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Operator-PSD Preservation:} Every \(4\times 4\) non-Limber tomographic matrix satisfies \(\lambda_{\min}(\mathbf{C}_\ell^{\mathrm{spin\text{-}2,NL}}) \ge +1.321\times 10^{-12} > 0\) (and \(\lambda_{\min}(\mathbf{C}_\ell^{\kappa,\mathrm{NL}}) \ge +1.982\times 10^{-12} > 0\), roughly \(4\times 10^{-5}\) of the peak auto-spectrum scale) at every tested multipole \(\ell \in \{2, 5, 10, 20, 30, 50\}\).
+\item
+  \textbf{Monotonic Large-Angle Auto-Spectrum Comparison:} Comparing the exact inside-integral non-Limber auto-spectrum \(C_\ell^{44}\) against the unweighted Limber integral yields strictly decreasing relative differences across all six tested multipoles:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Exact scalar convergence \(\kappa\) (\(\ell(\ell+1)\,j_\ell(k\chi)/(k\chi)^2\)):} \(4.735\%\) (\(\ell=2\)) \(\to 1.390\%\) (\(\ell=5\)) \(\to 0.436\%\) (\(\ell=10\)) \(\to 0.127\%\) (\(\ell=20\)) \(\to 0.048\%\) (\(\ell=30\)) \(\to 0.024\%\) (\(\ell=50\)).
+  \item
+    \textbf{Exact full-sky spin-2 shear (\(\sqrt{(\ell+2)!/(\ell-2)!}\,j_\ell(k\chi)/(k\chi)^2\)):} \(42.898\%\) (\(\ell=2\), of which the spin-2 prefactor \(\frac{(\ell+2)!}{(\ell-2)!}/(\ell+\tfrac{1}{2})^4 = 0.614\) alone accounts for \(\approx 39\) percentage points) \(\to 5.653\%\) (\(\ell=5\)) \(\to 1.407\%\) (\(\ell=10\)) \(\to 0.350\%\) (\(\ell=20\)) \(\to 0.168\%\) (\(\ell=30\)) \(\to 0.103\%\) (\(\ell=50\)) (cross-bin \(C_\ell^{14}\): \(35.34\%\) at \(\ell=2 \to 2.98\%\) at \(\ell=5 \to 0.164\%\) at \(\ell=10 \to 0.173\%\) at \(\ell=20 \to 0.086\%\) at \(\ell=30 \to 0.114\%\) at \(\ell=50\)).
+  \end{itemize}
+\end{itemize}
+
+\subsection{Stage-IV (Euclid / Vera C. Rubin LSST) Tomographic Bin-Design Diagnostic \& Direct Profiled Widths}
+
+Under a Stage-IV photometric galaxy distribution (\(n_{\mathrm{tot}}(z) \propto z^2 \exp(-(z/0.13)^{0.78})\), \(z \in [0.05, 2.2]\), \(f_{\mathrm{sky}}=0.40\), \(n_{\mathrm{eff}}=27\,\mathrm{arcmin}^{-2}\), \(\sigma_e=0.26\)), we first evaluate local \(2\times 2\) SDP wall steepness \(\Delta\chi^2(A=1.05)\) on a 6-bandpower grid (\(\ell \in [50, 1500]\)) as a numerical design diagnostic:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Bin-Count Scaling (\(B = 4 \to 12\), equal-number, \(\sigma_{z0}=0.05\)):} \(\Delta\chi^2(A=1.05)\) rises \(3.63\times\) from \(104.8\) (\(B=4\)) \(\to 197.3\) (\(B=6\)) \(\to 271.7\) (\(B=8\)) \(\to 330.5\) (\(B=10\)) \(\to 380.3\) (\(B=12\)).
+\item
+  \textbf{Photo-\(z\) Scatter Diagnostic (\(B=10\)):} \(\sigma_{z0} = 0.08 \to 0.05 \to 0.03 \to 0.02\) increases \(\Delta\chi^2(A=1.05)\) by \(1.70\times\) (\(244.0 \to 330.5 \to 387.9 \to 415.0\)).
+\item
+  \textbf{Coordinate-Search 10-Bin Partition (\(B=10, \sigma_{z0}=0.05\)):} Two-pass coordinate search over interior cutpoints---widening foreground bins (\(z \in [0.05, 0.415, 0.671]\)) and refining high-\(z\) slices (\(z \in [0.816, 0.983, 1.162, 1.340, 1.516, 1.683, 1.849, 2.200]\))---increases \(\Delta\chi^2(A=1.05)\) from \(330.49\) (equal-number) and \(419.20\) (\(+26.8\%\), equal-width) to \(463.02\) (\(+40.1\%\)).
+\end{enumerate}
+
+To avoid quadratic extrapolation across an asymmetric quartic/quadratic profile, we directly profile the \emph{full \(\Delta\chi^2(A)\) curve} across 51 amplitude points \(A \in [0.95, 1.05]\) on a 7-bandpower Stage-IV grid (\(\ell \in [30, 1600]\), \(8\) radial slices) for all three 10-bin partitions anchored at \(S_{8,\mathrm{lin}} = 0.83063\):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Equal-number (eq-N):} \(\Delta\chi^2 \le 4\) interval \([0.82281, 0.83332]\) (width \emph{\(0.01051\)}; \(\Delta\chi^2 \le 1\) width \(0.00532\); \(\Delta\chi^2(1.05) = 468.79\));
+\item
+  \textbf{Equal-width (eq-z):} \(\Delta\chi^2 \le 4\) interval \([0.82359, 0.83293]\) (width \emph{\(0.00934\)}, \emph{\(1.125\times\) tighter}; \(\Delta\chi^2 \le 1\) width \(0.00474\); \(\Delta\chi^2(1.05) = 599.06\), \(+27.8\%\));
+\item
+  \textbf{Coordinate-optimized (OPT):} \(\Delta\chi^2 \le 4\) interval \([0.82398, 0.83284]\) (width \emph{\(0.00886\)}, \emph{\(1.187\times\) tighter}; \(\Delta\chi^2 \le 1\) width \(0.00450\), \(1.182\times\) tighter; \(\Delta\chi^2(1.05) = 662.11\), \(+41.2\%\)).
+\end{itemize}
+
+Notably, the profiled upper half-width (\(+0.00221\) for OPT) is \(3.0\times\) steeper than the lower half-width (\(-0.00665\)), directly manifesting the asymmetry of the block-PSD Cauchy--Schwarz wall.
+
+\section{Discussion, Scope Boundaries, and Open Problems}
+
+Enforcing global positive semidefiniteness of the three-dimensional matter--IA--galaxy cross-spectral density matrices replaces ad hoc parametric IA and galaxy-bias templates with globally convex SDPs backed by closed-form dual formulas and tolerance-verified numerical primal--dual optimality checks. Exact diagonal congruence scaling (\(10^{13}\) conditioning repair) and \(100\%\) matched-design \(N_{\mathrm{MC}} = 500\) Clarabel calibration demonstrate both the power and the discipline of nonparametric inference: adding \(3\times 2\mathrm{pt}\) compresses DES Y3 reference-threshold \(95\%\) \(S_{8,\mathrm{lin}}\) width \(6.76\times\text{--}6.82\times\) without linear bias assumptions; linearized shear nuisances halve DES Y3 \(3\times 2\mathrm{pt}\) fixed-template \(\Delta\chi^2(A=1)\) from \(8.89\) (\(p_{\mathrm{cal}} = 0.0040\)) to \(4.31\) (\(p_{\mathrm{cal}} = 0.0180\)); recomputing exact nonlinear CAMB + HMCode-2020 spectra shifts lowest sampled true top-hat \(S_8\) upward to \(0.8010\) (\(\Delta\chi^2 = 6.76\) bare; parabolic \(0.804\)) and \(0.8096\) (\(\Delta\chi^2 = 2.96\) with nuisances; parabolic \(0.811\)); and block-diagonal three-survey pooling yields benchmark \(p_{\mathrm{cal}} = 0.0020\text{--}0.0040\).
+
+Explicit scope boundaries delimit this study: (i) all theorems assume a fixed background expansion history \(H(z)\) and shared 3D tracer fields across overlapping tomographic bins; (ii) finite \(K=60\) block discretizations form inner approximations to the continuum PSD cone (not to TATT), and fixed-template \(A\) profiles differ from true nonlinear top-hat \(S_8\) away from \(A=1\) (as quantified in Section 6.2); (iii) matched-design \(p\)-values calibrate fixed simple-null working models (\(A_{\mathrm{IA}}=+1.5\) NLA for \(2\times 2\); \(f_{\mathrm{IA}}=-0.015, b_g=1.65, r=\sqrt{0.96}\) for \(3\times 3\)) rather than uniform composite-null suprema, and Table 3 intervals are fixed-Planck-threshold profile regions rather than pointwise Neyman inversions; (iv) pooled three-survey covariances are block-diagonal and do not excise the \(471\,\mathrm{deg}^2\) DES--KiDS and northern HSC--KiDS sky overlaps; (v) linearized DES Y3 nuisance marginalization adds shear-block template covariance while holding MagLim \(C_{\mathrm{mag}}\) fixed; (vi) Section 7.1 is a restricted low-\(z\) (\(z\le 2.8\)) toy forecast omitting \(\kappa\times g\) magnification, Section 7.2 audits separable scalar/gradient-shear non-Limber integrals, and Section 7.3 is a fiducial Stage-IV forecast; and (vii) a companion offline replay archive, available from the author on request, independently verifies archived cryptographic hashes, all six numerical primal--dual checks (using platform-invariant \texttt{math.fsum}), two best-fit primal witnesses, NNLS cone tests, and all seven raw \(N_{\mathrm{MC}}=500\) calibration arrays without invoking an SDP solver, while end-to-end regeneration from raw FITS/SACC files requires external public survey releases, CAMB, and CVXPY/Clarabel.
+
+\subsection*{\texorpdfstring{Open Question 8.1: Exact Non-Limber Unequal-Time \(3\times 3\) SDP on Stage-IV Clustering Scales}{Open Question 8.1: Exact Non-Limber Unequal-Time 3\textbackslash times 3 SDP on Stage-IV Clustering Scales}}
+\addcontentsline{toc}{subsection}{Open Question 8.1: Exact Non-Limber Unequal-Time \(3\times 3\) SDP on Stage-IV Clustering Scales}
+
+How tightly does the full unequal-time operator-PSD cone \(\boldsymbol{\mathcal{M}}(k) = [\mathbf{M}(k;\chi_r,\chi_s)] \succeq 0\) of Theorem 4---incorporating redshift-space distortions, helicity-\(0,\pm 1,\pm 2\) tensor TATT projections, and magnification below \(\ell = 200\) without the Limber approximation (Fang et al.~2020; Leonard et al.~2023)---constrain \(S_8\) and growth \(f\sigma_8(z)\) on joint Euclid + Rubin LSST + DESI \(3\times 2\mathrm{pt}\) data?
+
+\subsection*{\texorpdfstring{Open Question 8.2: Overlap-Excised Multi-Survey Covariance and Live Empirical \(6\times 2\mathrm{pt}\) Audit}{Open Question 8.2: Overlap-Excised Multi-Survey Covariance and Live Empirical 6\textbackslash times 2\textbackslash mathrm\{pt\} Audit}}
+\addcontentsline{toc}{subsection}{Open Question 8.2: Overlap-Excised Multi-Survey Covariance and Live Empirical \(6\times 2\mathrm{pt}\) Audit}
+
+When cross-survey sky overlaps (DES--KiDS \(471\,\mathrm{deg}^2\) and HSC--KiDS) are excised via joint footprint masks and live Planck PR4 / ACT DR6 / SPT-3G CMB lensing spectra (integrated to last scattering with full \(\kappa\times g\) magnification) are ingested directly into the \(3\times 3\) SDP alongside DES Y6, KiDS-Legacy, and HSC Y3---with exact nonlinear \(P_{\mathrm{NL}}(k,z;S_8)\)---does the nonparametric matched \(p\)-value cross below \(10^{-3}\) or converge toward Planck concordance?
+
+\subsection*{Conjecture 8.3: Sharp Asymptotic Constant of the Quartic Cauchy--Schwarz Wall}
+\addcontentsline{toc}{subsection}{Conjecture 8.3: Sharp Asymptotic Constant of the Quartic Cauchy--Schwarz Wall}
+
+In the disjoint-bin limit of Theorem 2 Part 3(b) with \(B=2\) tomographic bins and physical matter spectrum \(P_{\delta\delta}(\chi) = A\,P_{\delta\delta}^{\mathrm{Planck}}(\chi)\) (with \(P_{\delta\delta}^{\mathrm{Planck}} > 0\)), impose the exact cross-bin gravitational-shift cancellation constraint \(\int_{\{n_1>0\}} n_1(\chi) q_2(\chi) P_{\delta I}(\chi)\frac{d\chi}{\chi^2} = -\delta A\,C_\ell^{GG,12,\mathrm{Planck}}\). Pointwise PSD (\(P_{II}^E \ge P_{\delta I}^2 / (A\,P_{\delta\delta}^{\mathrm{Planck}})\)) and the Cauchy--Schwarz inequality on the set \(\{n_1 > 0\}\) give the sharp lower bound
+\[C_\ell^{II,11} \;\ge\; \frac{(\delta A\,C_\ell^{GG,12,\mathrm{Planck}})^2}{A\int_{\{n_1>0\}} q_2(\chi)^2 P_{\delta\delta}^{\mathrm{Planck}}(\chi)\,\frac{d\chi}{\chi^2}},\]
+which implies the weaker bound with the denominator integral taken over \(\operatorname{supp} n_1\). Equality holds if and only if, almost everywhere on \(\{n_1>0\}\), \(P_{II}^E = P_{\delta I}^2/(A\,P_{\delta\delta}^{\mathrm{Planck}})\) and \(P_{\delta I}\) equals the measurable rank-1 profile \(P_{\delta I}^*(\chi) = c\,\frac{q_2(\chi)}{n_1(\chi)}P_{\delta\delta}^{\mathrm{Planck}}(\chi)\), with the constant \(c\) fixed by the cancellation constraint. The bound is therefore attained whenever this profile is admissible, and by a continuous profile only when \(q_2 P_{\delta\delta}^{\mathrm{Planck}}/n_1\) admits an admissible continuous extension; for a step density \(n_1\) it need not (if \(\delta A\,C_\ell^{GG,12,\mathrm{Planck}} \neq 0\) and \(n_1\) jumps between two distinct positive values at a point where \(q_2 P_{\delta\delta}^{\mathrm{Planck}}\) is continuous and positive, no representative of \(P_{\delta I}^*\) is continuous there). Among single-slice profiles placed at a slice with \(n_1(\chi)\,q_2(\chi) > 0\), with radial quadrature weight \(w(\chi) = \Delta\chi/\chi^2\), the factor \(n_1(\chi)^2\) cancels identically in the ratio, and the bound is smallest at the slice maximizing \(q_2(\chi)^2 P_{\delta\delta}^{\mathrm{Planck}}(\chi)\,w(\chi)\) (equivalently \(q_2(\chi)^2 P_{\delta\delta}^{\mathrm{Planck}}(\chi)/\chi^2\) for equal-\(\Delta\chi\) slices). We conjecture that across general \(B \ge 2\) disjoint-bin surveys with full covariance \(\boldsymbol{\Sigma}\), the sharp asymptotic constant \(c_{\mathrm{CS}}\) in \(\chi^2_{2\times 2}(A_0+\delta A) \ge c_{\mathrm{CS}}(\delta A)^4/A^2\) is universally attained by a rank-1 foreground intrinsic-alignment field (\(P_{II}^E = P_{\delta I}^2/(A\,P_{\delta\delta}^{\mathrm{Planck}})\)) weighting each active foreground bin in proportion to its covariance-whitened background lensing efficiency \(q_b(\chi)/n_a(\chi)\).
+
+\subsection*{Open Question 8.4: Joint Baryonic-Feedback and Nonparametric-IA Moment-Cone Separation}
+\addcontentsline{toc}{subsection}{Open Question 8.4: Joint Baryonic-Feedback and Nonparametric-IA Moment-Cone Separation}
+
+Can coupling multi-scale kinetic Sunyaev--Zel'dovich (kSZ) gas-profile spectra as a fourth linear field inside a \(4\times 4\) block-PSD matrix \((\delta_m, \gamma_I^E, \delta_g, \delta_{\mathrm{gas}})\) separate small-scale baryonic suppression of \(P_{\delta\delta}(k, z)\) from nonparametric intrinsic alignment without assuming any parametric halo baryon model?
+
+\subsection*{Open Question 8.5: Exact Composite-Null Supremum \& Conic Intrinsic Volumes for Block-PSD Likelihoods}
+\addcontentsline{toc}{subsection}{Open Question 8.5: Exact Composite-Null Supremum \& Conic Intrinsic Volumes for Block-PSD Likelihoods}
+
+Can the worst-case composite-null Type-I error supremum \(\sup_{\mathbf{M}_0 \succeq 0} \mathbb{P}_{(A_0,\mathbf{M}_0)}(\Delta\chi^2 \ge t)\)---and the sharp empirical contrast between \(2\times 2\) cosmic-shear tails (\(q_{95}=9.88\)) and \(3\times 3\) \(3\times 2\mathrm{pt}\) near-\(\chi_1^2\) quantiles (\(q_{95}=2.73\text{--}3.16\))---be characterized analytically via exact conic intrinsic volumes of the tangent cone to the block-PSD variety?
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\section*{References}
+{\small\raggedright
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}}
+\item Abbott, T. M. C., et al. (DES Collaboration) (2022). \emph{Dark Energy Survey Year 3 results: Cosmological constraints from galaxy clustering and weak lensing}. Physical Review D \textbf{105}, 023520. \href{https://doi.org/10.1103/PhysRevD.105.023520}{doi:10.1103/PhysRevD.105.023520}
+\item Amon, A., et al. (DES Collaboration) (2022). \emph{Dark Energy Survey Year 3 results: Cosmology from cosmic shear and robustness to data calibration}. Physical Review D \textbf{105}, 023514. \href{https://doi.org/10.1103/PhysRevD.105.023514}{doi:10.1103/PhysRevD.105.023514}
+\item Asgari, M., et al. (KiDS Collaboration) (2021). \emph{KiDS-1000 cosmology: Cosmic shear constraints and comparison between two point statistics}. Astronomy \& Astrophysics \textbf{645}, A104. \href{https://doi.org/10.1051/0004-6361/202039070}{doi:10.1051/0004-6361/202039070}
+\item Blazek, J. A., MacCrann, N., Troxel, M. A., \& Fang, X. (2019). \emph{Beyond linear galaxy alignments}. Physical Review D \textbf{100}, 103506. \href{https://doi.org/10.1103/PhysRevD.100.103506}{doi:10.1103/PhysRevD.100.103506}
+\item Borell, C. (1975). \emph{The Brunn--Minkowski inequality in Gauss space}. Inventiones Mathematicae \textbf{30}, 207--216. \href{https://doi.org/10.1007/BF01425510}{doi:10.1007/BF01425510}
+\item Bridle, S., \& King, L. (2007). \emph{Dark energy constraints from cosmic shear power spectra: impact of intrinsic alignments on photometric redshift requirements}. New Journal of Physics \textbf{9}, 444. \href{https://doi.org/10.1088/1367-2630/9/12/444}{doi:10.1088/1367-2630/9/12/444}
+\item Dalal, R., et al. (HSC Collaboration) (2023). \emph{Hyper Suprime-Cam Year 3 results: Cosmology from cosmic shear power spectra}. Physical Review D \textbf{108}, 123519. \href{https://doi.org/10.1103/PhysRevD.108.123519}{doi:10.1103/PhysRevD.108.123519}
+\item Dekel, A., \& Lahav, O. (1999). \emph{Stochastic Nonlinear Galaxy Biasing}. The Astrophysical Journal \textbf{520}, 24. \href{https://doi.org/10.1086/307428}{doi:10.1086/307428}
+\item DES \& KiDS Collaborations (2023). \emph{DES Y3 + KiDS-1000: Consistent cosmology combining cosmic shear surveys}. The Open Journal of Astrophysics \textbf{6}, 36. \href{https://doi.org/10.21105/astro.2305.17173}{doi:10.21105/astro.2305.17173}
+\item DES Collaboration (2026). \emph{Dark Energy Survey Year 6 Results: Weak Lensing and Galaxy Clustering Cosmological Analysis Framework}. \href{https://arxiv.org/abs/2601.14859v2}{arXiv:2601.14859v2}
+\item Elvin-Poole, J., et al. (DES Collaboration) (2023). \emph{Dark Energy Survey Year 3 results: Magnification modelling and impact on cosmological constraints from galaxy clustering and galaxy--galaxy lensing}. MNRAS \textbf{523}, 3649. \href{https://doi.org/10.1093/mnras/stad1594}{doi:10.1093/mnras/stad1594}
+\item Erben, T. (2026). \emph{Natural coordinates for constrained correlation functions: Partial autocorrelations and the geometry of positive power spectra}. \href{https://arxiv.org/abs/2609.24500v1}{arXiv:2609.24500v1}
+\item Fang, X., Krause, E., Eifler, T., \& MacCrann, N. (2020). \emph{Beyond Limber: efficient computation of angular power spectra for galaxy clustering and weak lensing}. JCAP \textbf{2020}(05), 010. \href{https://doi.org/10.1088/1475-7516/2020/05/010}{doi:10.1088/1475-7516/2020/05/010}
+\item Heymans, C., et al. (KiDS Collaboration) (2021). \emph{KiDS-1000 Cosmology: Multi-probe weak gravitational lensing and spectroscopic galaxy clustering constraints}. Astronomy \& Astrophysics \textbf{646}, A140. \href{https://doi.org/10.1051/0004-6361/202039063}{doi:10.1051/0004-6361/202039063}
+\item Hikage, C., et al. (HSC Collaboration) (2019). \emph{Cosmology from cosmic shear power spectra with Subaru Hyper Suprime-Cam first-year data}. Publications of the Astronomical Society of Japan \textbf{71}, 43. \href{https://doi.org/10.1093/pasj/psz010}{doi:10.1093/pasj/psz010}
+\item Hirata, C. M., \& Seljak, U. (2004). \emph{Intrinsic alignment-lensing interference as a contaminant of cosmic shear}. Physical Review D \textbf{70}, 063526. \href{https://doi.org/10.1103/PhysRevD.70.063526}{doi:10.1103/PhysRevD.70.063526}
+\item Joachimi, B., \& Bridle, S. L. (2010). \emph{Simultaneous measurement of cosmology and intrinsic alignments using joint cosmic shear and galaxy number density correlations}. Astronomy \& Astrophysics \textbf{523}, A1. \href{https://doi.org/10.1051/0004-6361/200913657}{doi:10.1051/0004-6361/200913657}
+\item Joachimi, B., \& Schneider, P. (2008). \emph{The removal of shear-ellipticity correlations from the cosmic shear signal via nulling techniques}. Astronomy \& Astrophysics \textbf{488}, 829. \href{https://doi.org/10.1051/0004-6361:200809971}{doi:10.1051/0004-6361:200809971}
+\item Joachimi, B., \& Schneider, P. (2010). \emph{Intrinsic alignment boosting}. Astronomy \& Astrophysics \textbf{517}, A4. \href{https://doi.org/10.1051/0004-6361/201014482}{doi:10.1051/0004-6361/201014482}
+\item Kilbinger, M., et al. (2017). \emph{Precision calculations of the cosmic shear power spectrum projection}. MNRAS \textbf{472}, 2126. \href{https://doi.org/10.1093/mnras/stx2082}{doi:10.1093/mnras/stx2082}
+\item Krause, E., et al. (DES Collaboration) (2021). \emph{Dark Energy Survey Year 3 Results: Multi-Probe Modeling Strategy and Validation}. \href{https://doi.org/10.48550/arXiv.2105.13548}{doi:10.48550/arXiv.2105.13548}
+\item Leonard, C. D., et al. (LSST DESC) (2023). \emph{The N5K challenge: non-Limber integration for LSST cosmology}. The Open Journal of Astrophysics \textbf{6}, 8. \href{https://doi.org/10.21105/astro.2212.04291}{doi:10.21105/astro.2212.04291}
+\item Li, X., et al. (HSC Collaboration) (2023). \emph{Hyper Suprime-Cam Year 3 results: Cosmology from cosmic shear two-point correlation functions}. Physical Review D \textbf{108}, 123518. \href{https://doi.org/10.1103/PhysRevD.108.123518}{doi:10.1103/PhysRevD.108.123518}
+\item Longley, E. P., et al. (LSST DESC) (2022). \emph{SACC Files for Stage-III Cosmic Shear Reanalysis with TXPipe [Dataset]}. Zenodo. \href{https://doi.org/10.5281/zenodo.6983861}{doi:10.5281/zenodo.6983861}
+\item Longley, E. P., et al. (LSST DESC) (2023). \emph{A unified catalogue-level reanalysis of stage-III cosmic shear surveys}. MNRAS \textbf{520}, 5016. \href{https://doi.org/10.1093/mnras/stad246}{doi:10.1093/mnras/stad246}
+\item LoVerde, M., \& Afshordi, N. (2008). \emph{Extended Limber approximation}. Physical Review D \textbf{78}, 123506. \href{https://doi.org/10.1103/PhysRevD.78.123506}{doi:10.1103/PhysRevD.78.123506}
+\item McCullough, J., Siegel, J., Amon, A., Joachimi, B., Gruen, D., \& Navarro-Giron\'es, D. (2026). \emph{Tailoring intrinsic-alignment priors to galaxy demographics for next-generation weak lensing}. \href{https://arxiv.org/abs/2611.36460v1}{arXiv:2611.36460v1}
+\item Mead, A. J., Brieden, S., Tr\"oster, T., \& Heymans, C. (2021). \emph{HMcode-2020: improved modelling of non-linear cosmological power spectra with baryonic feedback}. MNRAS \textbf{502}, 1401. \href{https://doi.org/10.1093/mnras/stab082}{doi:10.1093/mnras/stab082}
+\item Pedersen, E. M., et al. (LSST DESC) (2026). \emph{Extracting intrinsic alignments in the Dark Energy Survey's year 1 data, using the self-calibration method and LSST-DESC tools}. MNRAS (2026). \href{https://doi.org/10.1093/mnras/stag2063}{doi:10.1093/mnras/stag2063} (\href{https://arxiv.org/abs/2601.10314}{arXiv:2601.10314})
+\item Planck Collaboration (Aghanim, N., et al.) (2020). \emph{Planck 2018 results. VI. Cosmological parameters}. Astronomy \& Astrophysics \textbf{641}, A6. \href{https://doi.org/10.1051/0004-6361/201833910}{doi:10.1051/0004-6361/201833910}
+\item Raveri, M., et al. (2026). \emph{A model-independent likelihood for the DES 3x2pt analysis}. \href{https://arxiv.org/abs/2612.13654v1}{arXiv:2612.13654v1}
+\item Schneider, P., \& Hartlap, J. (2009). \emph{Constrained correlation functions}. Astronomy \& Astrophysics \textbf{504}, 705. \href{https://doi.org/10.1051/0004-6361/200912424}{doi:10.1051/0004-6361/200912424}
+\item Secco, L. F., et al. (DES Collaboration) (2022). \emph{Dark Energy Survey Year 3 results: Cosmology from cosmic shear and robustness to modeling uncertainty}. Physical Review D \textbf{105}, 023515. \href{https://doi.org/10.1103/PhysRevD.105.023515}{doi:10.1103/PhysRevD.105.023515}
+\item Takahashi, R., Sato, M., Nishimichi, T., Taruya, A., \& Oguri, M. (2012). \emph{Revising the Halofit Model for the Nonlinear Matter Power Spectrum}. The Astrophysical Journal \textbf{761}, 152. \href{https://doi.org/10.1088/0004-637X/761/2/152}{doi:10.1088/0004-637X/761/2/152}
+\item Troxel, M. A., \& Ishak, M. (2015). \emph{The intrinsic alignment of galaxies and its impact on weak gravitational lensing in an era of precision cosmology}. Physics Reports \textbf{558}, 1. \href{https://doi.org/10.1016/j.physrep.2014.11.001}{doi:10.1016/j.physrep.2014.11.001}
+\item Troxel, M. A., et al. (DES Collaboration) (2018). \emph{Dark Energy Survey Year 1 results: Cosmological constraints from cosmic shear}. Physical Review D \textbf{98}, 043528. \href{https://doi.org/10.1103/PhysRevD.98.043528}{doi:10.1103/PhysRevD.98.043528}
+\item Tsirelson, B. S., Ibragimov, I. A., \& Sudakov, V. N. (1976). \emph{Norms of Gaussian sample functions}. In Proceedings of the Third Japan--USSR Symposium on Probability Theory, Lecture Notes in Mathematics \textbf{550}, 20--41. Springer. \href{https://doi.org/10.1007/BFb0077482}{doi:10.1007/BFb0077482}
+\item Zhang, P. (2010). \emph{Self-Calibration of Gravitational Shear--Galaxy Intrinsic Ellipticity Correlation in Weak Lensing Surveys}. The Astrophysical Journal \textbf{720}, 1090. \href{https://doi.org/10.1088/0004-637X/720/2/1090}{doi:10.1088/0004-637X/720/2/1090}
+\end{list}}
+
+\end{document}
