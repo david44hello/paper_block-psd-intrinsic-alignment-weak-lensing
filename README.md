@@ -1,9 +1,10 @@
 # Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Release:** `v2` (December 20, 2026; wording update, mathematics and Lean source unchanged from `v1`)  
+**Zenodo DOI:** [`v2`: 10.5281/zenodo.25454812](https://doi.org/10.5281/zenodo.25454812) · [`v1`: 10.5281/zenodo.25325013](https://doi.org/10.5281/zenodo.25325013) · [Latest version: 10.5281/zenodo.25325012](https://doi.org/10.5281/zenodo.25325012)
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`, unchanged from `v1`) for *Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave*.
 
 ## Summary
 
@@ -13,15 +14,15 @@ Weak-lensing surveys infer a matter-clustering amplitude `S_8` that lies `2–3�
 
 | Path | Description |
 | --- | --- |
-| `paper/block_psd_intrinsic_alignment_weak_lensing_v1.pdf` | Frozen `v1` manuscript PDF (21 pages) |
-| `paper/block_psd_intrinsic_alignment_weak_lensing.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`47` mapped declarations across `35` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
+| `paper/block_psd_intrinsic_alignment_weak_lensing_v2.pdf` | Frozen `v2` manuscript PDF (21 pages; MD5 `cc0f410664f8d7ad5e97755f7a1aeab9`) |
+| `paper/block_psd_intrinsic_alignment_weak_lensing_v2.tex` | Public LaTeX source for `v2` (MD5 `426ebac200762ca25bab30a7e27a700f`) |
+| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`47` mapped declarations across `35` `.lean` files, `0` custom axioms; byte-identical to `v1`) |
+| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`; byte-identical to `v1`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
 
 ## Lean 4 Verification Scope
 
-- **Scope (`47` mapped declarations: `46` proved directly and `1` proved given Gaussian concentration for Lipschitz functions [Borell 1975; Tsirelson, Ibragimov, and Sudakov 1976], `0` custom axioms; physical spectrum construction, extended-Limber rate, numerical survey analyses, and Section 8 open questions remain in paper):** We verify in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), checked with `lake comparator` using `nanoda 0.4.32`, mathematical results from Theorems 1–5: the closed pointed cone of pure-shear spectra and its Farkas–Moreau certificate (Theorem 1); convexity, strong duality, attained minimum, and loss walls of the `2 × 2` block-PSD profile (Theorem 2); the Cauchy–Schwarz pinch and CMB-lensing Schur bounds of the `3 × 3` profile (Theorem 3); operator positivity (including positivity in (3.8) on finite radial grids), boundary and interior statements, and exact Monte Carlo calibration (Theorem 4); and the foreground intrinsic-alignment rank bounds for disjoint tomographic bins (Theorem 5), with display (3.2) proved given Gaussian concentration for Lipschitz functions. The physical construction of the spectra, the extended-Limber rate, the numerical analyses of Sections 4–7, and the Section 8 open questions remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+The main results are verified in Lean 4 given the stated hypotheses described next, checked with `lake comparator` using `nanoda 0.4.32` (zero custom axioms; `47` mapped declarations across `35` `.lean` files: `46` proved directly and `1` proved given Gaussian concentration for Lipschitz functions [Borell 1975; Tsirelson, Ibragimov, and Sudakov 1976]). Specifically, Theorems 1–5 are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), including positivity in (3.8) on finite radial grids; display (3.2) uses Gaussian concentration for Lipschitz functions as an explicit hypothesis. The physical construction of the spectra, the extended-Limber rate, the numerical analyses of Sections 4–7, and the Section 8 open questions remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
 
 ## How to Verify
 
