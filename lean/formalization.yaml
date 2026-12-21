@@ -1,0 +1,640 @@
+version: v0.4
+project:
+  name: Block-PSD Intrinsic-Alignment Semidefinite Programs and Tomographic Ranks for Weak Lensing
+  description: >-
+    Lean 4 formalization of all 47 mathematical declarations across Theorems 1–5 of "Cosmic
+    Clumpiness Range Narrows Without Guessing How Galaxies Behave" (second edition, v2). Forty-six
+    declarations are proved directly from Mathlib v4.35.0 with no external cited theorem hypothesis
+    (subject to each declaration's stated mathematical hypotheses), and one declaration
+    (WeakLensingIACone.thm1_3_borellTIS, display (3.2)) is proved given the explicit hypothesis
+    BorellTIS (Gaussian concentration for 1-Lipschitz functions; Borell 1975; Tsirelson,
+    Ibragimov, and Sudakov 1976). Zero custom Lean axioms are introduced. The compared theorems
+    establish: (1) for continuous nowhere-zero q on [a, c], closedness, pointedness, convexity, and
+    Caratheodory decomposition of K_GG, plus finite polyhedral inner approximation, nonnegative
+    integrable matter-spectrum invariance (for a > 0), and polar-ball Farkas–Moreau optimality
+    (3.1) plus conditional Gaussian tail concentration (3.2); (2) convexity, strict Slater
+    feasibility, sublevel connectedness, attained minimum, exact strong duality (3.4),
+    unconstrained collapse, and conditional quartic local / quadratic global loss walls (3.5) for
+    the 2x2 block-PSD profile; (3) convexity, strict feasibility, Cauchy–Schwarz / Schur minors
+    (3.6a)–(3.6b), radial-separation integrand vanishing, epsilon–delta lower-wall limit (3.6c),
+    Cholesky upper bound, and CMB-lensing Schur bounds (3.7a)–(3.7b) (under positive definite joint
+    covariance and the explicit amplitude-only CMB prediction law h_kappa, plus disjoint S3,
+    S_kappa and zero cross-covariance for the additive bound (3.7b)) for the 3x3 infimum
+    profile; (4) non-Limber finite-grid unequal-time block-kernel PSD (including square-integrable
+    TATT fields), positivity of the finite-grid integrated positive linear congruence for pointwise
+    PSD kernels and arbitrary W and mu with mu-integrable entries of W Mk W^T (matching the
+    positivity structure of (3.8)), pure linear-NLA boundary (rank at most one) and PSD equal-time
+    interiority (relative to symmetric matrix coordinates), piecewise-constant PSD kernels, and
+    exact fixed-simple-null Monte Carlo Type-I control (3.9); and (5) flat-FLRW Limber disjoint-bin
+    II diagonalization, upper-triangular GI support, radial kernel factorization (3.10b),
+    piecewise-constant (<= B - 1, equality conditional on nonzero directions) and continuous-radial
+    (<= 2B - 3) foreground-IA ranks with exact rank realization by row-indexed vectors from P = 1
+    and P(chi) = chi for positive continuous F, and matching angular-design dual feasibility of
+    geometric nulling. The physical construction of angular spectra, the Theorem 3 Part 3 modeling
+    statement (n_kappa = 0), the Theorem 4 Part 1 extended-Limber O((l + 1/2)^(-2)) rate,
+    unformalized side remarks (Theorem 3 nonattainment example, one-slice generic nonvanishing,
+    real-space nulling lift), the empirical Stage-III survey analyses in Sections 4–7, and the
+    Section 8 open questions remain outside the formalization.
+  authors:
+  - Dave Goel
+  license: Apache-2.0
+  responsible_maintainers:
+  - Dave Goel
+classification:
+  arxiv:
+  - astro-ph.CO
+  - math.OC
+  - math.ST
+  - math.PR
+  msc2020:
+  - 85A40
+  - 90C22
+  - 62P35
+  - 60G60
+sources:
+- title: Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave
+  authors:
+  - Dave Goel
+  id: 10.5281/zenodo.25325012
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25325012
+  relationship: formalizes
+  note: >-
+    The proof source is the second edition (v2), DOI 10.5281/zenodo.25454812 (first edition v1,
+    DOI 10.5281/zenodo.25325013, mathematics and Lean proof tree unchanged). Sections 2–3 state
+    and prove Theorems 1–5; all 47 distinct mapped declarations across Theorems 1–5 are compared
+    directly in RegistryChallenge.lean. Two modeling rows in CLAIM_MAP.tsv (Theorem 3 Part 3
+    n_kappa = 0 no-new-PSD-dimension modeling statement; Theorem 4 Part 1 extended-Limber
+    O((l + 1/2)^(-2)) rate), physical spectral construction, Sections 4–7 empirical survey
+    analyses, and Section 8 open questions are outside the formalization.
+- title: The Brunn-Minkowski inequality in Gauss space
+  authors:
+  - Christer Borell
+  id: 10.1007/BF01425510
+  type: paper
+  location: https://doi.org/10.1007/BF01425510
+  relationship: other
+  note: >-
+    Inventiones Mathematicae 30 (1975), 207–216. Together with Tsirelson, Ibragimov, and Sudakov
+    (1976), establishes Gaussian concentration for Lipschitz functions; passed strictly as the
+    explicit theorem hypothesis BorellTIS (one-sided upper tail P(f >= E f + t) <= exp(-t^2/2) for
+    1-Lipschitz f and t > 0 under the standard Gaussian measure on EuclideanSpace R (Fin D)) in
+    WeakLensingIACone.thm1_3_borellTIS (display (3.2)).
+- title: Norms of Gaussian sample functions
+  authors:
+  - B. S. Tsirelson
+  - I. A. Ibragimov
+  - V. N. Sudakov
+  id: 10.1007/BFb0077482
+  type: paper
+  location: https://doi.org/10.1007/BFb0077482
+  relationship: other
+  note: >-
+    Proceedings of the Third Japan–USSR Symposium on Probability Theory, Lecture Notes in
+    Mathematics 550 (1976), 20–41, Springer. Together with Borell (1975), establishes Gaussian
+    concentration for Lipschitz functions passed as the explicit hypothesis BorellTIS in
+    WeakLensingIACone.thm1_3_borellTIS (display (3.2)).
+- title: Matrix Concentration Inequalities and Free Probability
+  authors:
+  - Afonso S. Bandeira
+  - March T. Boedihardjo
+  - Ramon van Handel
+  id: https://arxiv.org/abs/2108.06312
+  type: paper
+  location: https://arxiv.org/abs/2108.06312
+  relationship: other
+  note: >-
+    Lemma 4.13, p. 29 (with L = 1 in Euclidean dimension D) gives the exact one-sided
+    mean-centered Gaussian concentration inequality matching the explicit theorem parameter
+    BorellTIS in WeakLensingIACone.thm1_3_borellTIS (display (3.2)).
+- title: The removal of shear-ellipticity correlations from the cosmic shear signal via nulling techniques
+  authors:
+  - Benjamin Joachimi
+  - Peter Schneider
+  id: 10.1051/0004-6361:200809971
+  type: paper
+  location: https://doi.org/10.1051/0004-6361:200809971
+  relationship: background
+  note: >-
+    Astronomy & Astrophysics 488 (2008), 829–843. Introduces geometric intrinsic-alignment nulling
+    whose dual-cone embedding for the matching angular design is formalized in
+    WeakLensingIACone.thm5_dual.
+- title: Beyond linear galaxy alignments
+  authors:
+  - Jonathan A. Blazek
+  - Niall MacCrann
+  - M. A. Troxel
+  - Xiao Fang
+  id: 10.1103/PhysRevD.100.103506
+  type: paper
+  location: https://doi.org/10.1103/PhysRevD.100.103506
+  relationship: background
+  note: >-
+    Physical Review D 100 (2019), 103506. Introduces the TATT intrinsic-alignment model whose
+    square-integrable covariance kernel positivity is covered by WeakLensingIACone.thm4_1_kernel_psd.
+- title: 'Dark energy constraints from cosmic shear power spectra: impact of intrinsic alignments on photometric redshift requirements'
+  authors:
+  - Sarah Bridle
+  - Lindsay King
+  id: 10.1088/1367-2630/9/12/444
+  type: paper
+  location: https://doi.org/10.1088/1367-2630/9/12/444
+  relationship: background
+  note: >-
+    New Journal of Physics 9 (2007), 444. Introduces the nonlinear alignment (NLA) model whose
+    equal-time boundary properties are formalized in WeakLensingIACone.thm4_2a_nla.
+- title: Extended Limber approximation
+  authors:
+  - Marilena LoVerde
+  - Niayesh Afshordi
+  id: 10.1103/PhysRevD.78.123506
+  type: paper
+  location: https://doi.org/10.1103/PhysRevD.78.123506
+  relationship: background
+  note: >-
+    Physical Review D 78 (2008), 123506. Background reference for the unformalized extended-Limber
+    O((l + 1/2)^(-2)) asymptotic rate discussed in Theorem 4 Part 1.
+- title: Precision calculations of the cosmic shear power spectrum projection
+  authors:
+  - Martin Kilbinger
+  - Catherine Heymans
+  - Marika Asgari
+  - Shahab Joudaki
+  - Peter Schneider
+  - Patrick Simon
+  - Ludovic Van Waerbeke
+  - Joachim Harnois-Déraps
+  - Hendrik Hildebrandt
+  - Fabian Köhlinger
+  - Konrad Kuijken
+  - Massimo Viola
+  id: 10.1093/mnras/stx2082
+  type: paper
+  location: https://doi.org/10.1093/mnras/stx2082
+  relationship: background
+  note: >-
+    Monthly Notices of the Royal Astronomical Society 472 (2017), 2126–2141. Background reference
+    for the unformalized curved-sky spin-2 transfer functions and extended-Limber asymptotics
+    discussed in Theorem 4 Part 1.
+related_formalizations:
+- id: https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/commit/42f906ac018f956df7d2bf2d4fcc13c5b50c6d62
+  relationship: builds-on
+  note: >-
+    Builds directly on the published v2 proof library (lean/ proof tree unchanged from v1, all 47
+    statements and proofs on Lean 4.35.0). Provides a pure Apache-2.0 snapshot excluding paper/,
+    consolidates the six Defs/*.lean modules into WeakLensingIACone/Defs/Unified.lean matching the
+    definition prefix of standalone Mathlib-only lean/RegistryChallenge.lean byte-for-byte
+    (re-exported by the original six Defs modules so all 26 proof modules preserve their proof
+    terms unchanged, with three proof-file docstrings refined for wording accuracy), reconciles
+    inherited docstrings and v2 TeX line locators, and packages RegistrySolution.lean,
+    comparator.json, and formalization.yaml.
+status:
+  scope: >-
+    All 47 distinct declarations in comparator.json are compared directly across Theorems 1–5.
+    Forty-six declarations are proved unconditionally from Mathlib v4.35.0; one declaration
+    (WeakLensingIACone.thm1_3_borellTIS, display (3.2)) is proved given the explicit hypothesis
+    BorellTIS (Gaussian concentration for 1-Lipschitz functions). Zero custom axioms are
+    introduced. The proof library and RegistrySolution.lean contain zero proof openings.
+    RegistryChallenge.lean imports only Mathlib, contains 47 intentional proof openings (one per
+    compared theorem), and spans 742 lines and 42,537 bytes (exceeding the preferred 300-line /
+    32 KiB readability advisories while staying well within the 1,000-line / 100 KiB source limits;
+    rendered file size is checked separately). Physical spectral construction, the Theorem 3 Part 3
+    n_kappa = 0 modeling statement, the Theorem 4 Part 1 extended-Limber O((l + 1/2)^(-2)) rate,
+    the real-space nulling lift, the empirical survey analyses in Sections 4–7, and the Section 8
+    open questions lie outside the formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Anthropic Claude
+    - Google Gemini
+    - OpenAI Codex
+    framework: n/a
+    tool_setup: >-
+      Anthropic Claude and OpenAI Codex sessions authored the original v1/v2 proof library; a
+      separate OpenAI Codex session independently cold-verified it, and a separate Google Gemini
+      session performed the original final independent read. For this registry package, a separate
+      Google Gemini session with no prior involvement on this paper prepared the consolidated
+      shared definitions, standalone challenge, metadata, and documentation. An independent OpenAI
+      Codex session with no prior involvement executed the cold build, axiom audit, all-module
+      native and export replays, external-kernel comparisons (con-ron and standalone nanoda
+      0.4.32), changed-definition negative control, and Verso render check. Another independent
+      OpenAI Codex session with no prior involvement first compared the published v2 paper, all 47
+      original statements and definitions, signed evidence, and original prose before any editorial
+      forecast, and subsequently reviewed the revised package files and reconciled wording on the
+      final commit. Neither checking session authored any proof or packaging file.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: local workstation
+    prompting_notes: n/a
+  spend_usd: subscription-based
+  notes: >-
+    Independent technical verification and independent mathematical reading were conducted in
+    separate sessions with zero prior paper involvement, distinct from proof authoring and registry
+    packaging.
+fidelity:
+  divergences: >-
+    Forty-six of the 47 declarations are proved unconditionally from Mathlib; the single
+    conditional declaration thm1_3_borellTIS takes Gaussian concentration for 1-Lipschitz functions
+    (BorellTIS) as an explicit theorem parameter rather than proving it from scratch or assuming it
+    as an axiom. Two physical modeling claims in the paper are explicitly left unformalized:
+    Theorem 3 Part 3's statement that n_kappa = 0 introduces no new PSD dimension (Lean takes any
+    linear map pred of the same 3x3 blocks) and Theorem 4 Part 1's extended-Limber O((l+1/2)^(-2))
+    rate. In Theorem 1, thm1_1_cone and thm1_1_caratheodory do not require a <= c (when a > c the
+    cone is {0}), and thm1_3_sigma proves the second equality of (3.1) without separately asserting
+    the inverse-transpose witness formula. In Theorem 2, the ambient data space V is any complete
+    real inner product space (generalizing R^D), sublevels are order-connected (possibly empty),
+    and in thm2_3b_walls the local quartic constant c_CS may depend on c_0; (H_pt) is not certified
+    for any survey. In Theorem 3, profiles are defined as infima (no attainment is claimed;
+    thm3_3b proves the inequality directly for infima, whereas the v2 proof prose at line 265
+    prints a minimum after marginalization); thm3_1_separation requires s <= chi_max and shows a.e.
+    vanishing of n_L n (allowing endpoint contact) and everywhere vanishing of q_L n;
+    thm3_1_lowerWall takes the linear gamma_t and clustering row forms and global clustering
+    coercivity as explicit hypotheses. In Theorem 4, thm4_1_kernel_psd holds for any finite measure
+    P (not only probability measures), thm4_1_congruence proves positivity of the finite-grid
+    integrated congruence (matching the positivity structure of display (3.8), without formalizing
+    its physical transfer-function identity or continuum radial limit) for pointwise PSD kernels Mk
+    and arbitrary weights W and measures mu for which every entry of W Mk W^T is mu-integrable,
+    thm4_2a_nla characterizes rank-at-most-one via det = 0, PSD for P_dd >= 0, and non-PD (rank one
+    for P_dd > 0, zero for P_dd = 0), thm4_2a_interior requires M.PosSemidef, det M > 0, and
+    pB > 0 (relative to symmetric matrix coordinates), and thm4_3_calibration holds for fixed
+    simple nulls (no composite-null supremum). In Theorem 5, thm5_1_GI_upper, thm5_2b_kernel,
+    thm5_2b_moments, thm5_2b_rank, and thm5_2b_generic require edge B <= chi_max; other bin
+    densities vanish almost everywhere on bin a; thm5_2a_rank holds without DisjointBins and gives
+    equality conditional on every foreground bin direction being nonzero (no separate generic
+    nonvanishing theorem); thm5_dual covers the matching angular design and omits the real-space
+    lift H^T u = v. This snapshot intentionally preserves the exact 47 signed declarations of the
+    published v1/v2 proof library without adding unverified side remarks (such as the Theorem 3
+    Part 2 nonattainment example, one-slice generic nonvanishing, or the real-space lift). All
+    empirical survey analyses in Sections 4–7 and the Section 8 open questions / §8.3 inequality
+    lie outside the formalization.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  notes: >-
+    An independent OpenAI Codex session with no prior paper involvement first compared the
+    published v2 manuscript, all 47 original statements and definitions, external hypothesis
+    records, and original prose before any editorial forecast, and separately reviewed the revised
+    package wording and metadata alignment on the final commit. A separate independent OpenAI Codex
+    session with no prior paper involvement executed the cold build, axiom audit, native and export
+    kernel replays, con-ron and standalone nanoda 0.4.32 comparisons, changed-definition negative
+    control, and Verso render check. No human verification is claimed.
+alignment:
+  namespace: WeakLensingIACone
+  statements:
+  - source: Theorem 1 Part 1 (continuum pure-shear cone, v2 lines 127–133)
+    lean: WeakLensingIACone.thm1_1_cone
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For continuous nonzero q on [a, c], KGG q a c (finite measures carried by
+      [a, c]) is a closed, pointed convex cone of PSD matrices.
+  - source: Theorem 1 Part 1 (Caratheodory decomposition, v2 lines 127–133)
+    lean: WeakLensingIACone.thm1_1_caratheodory
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For continuous nowhere-zero q on [a, c], every element of KGG q a c is a
+      nonnegative combination of at most choose(B + 1, 2) rank-one rays q(chi_r) q(chi_r)^T with
+      chi_r in [a, c].
+  - source: Theorem 1 Part 1 (closedness of finite cone, v2 lines 127–133)
+    lean: WeakLensingIACone.thm1_1_finCone_closed
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Closedness of finCone w = {sum_b a_b w_b : a >= 0} for any finite family of
+      Euclidean columns w.
+  - source: Theorem 1 Part 1 (inner approximation, v2 lines 127–133)
+    lean: WeakLensingIACone.thm1_1_inner
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For continuous q and block matrices Cb b in KGG q a c, finCone of whitened
+      images lies in the whitened observation image of KGG q a c.
+  - source: Theorem 1 Part 2 (matter-power invariance, v2 line 135)
+    lean: WeakLensingIACone.thm1_2_invariance
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For a > 0, continuous q on [a, c], and measurable nonnegative integrable P
+      supported on [a, c], the matrix integral of q_i q_j P / chi^2 lies in KGG q a c.
+  - source: Theorem 1 Part 3 (display (3.1) first equality, v2 lines 137–138)
+    lean: WeakLensingIACone.thm1_3_farkas
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For every finite whitened design w and datum wobs, Zfarkas w wobs is the
+      greatest inner product <u, wobs> over polar w intersected with the unit ball.
+  - source: Theorem 1 Part 3 (minimizer and witness attainment, v2 lines 137–139)
+    lean: WeakLensingIACone.thm1_3_attained
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. A nonnegative minimizer a* exists, and every optimum yields the normalized
+      residual witness r*/||r*|| when r* != 0 or 0 when r* = 0.
+  - source: Theorem 1 Part 3 (display (3.1) second equality, v2 lines 138–139)
+    lean: WeakLensingIACone.thm1_3_sigma
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For invertible L and arbitrary X and y, Zfarkas of whitened data equals the
+      greatest pairing <v, y> subject to <v, X b> <= 0 and <v, (L L^T) v> <= 1.
+  - source: Theorem 1 Part 3 (display (3.2) Gaussian concentration, v2 lines 139–141, 148)
+    lean: WeakLensingIACone.thm1_3_borellTIS
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Conditional on explicit hypothesis BorellTIS (Gaussian concentration for 1-Lipschitz
+      functions; Borell 1975; Tsirelson, Ibragimov, and Sudakov 1976; Bandeira, Boedihardjo, and
+      van Handel Lemma 4.13, p. 29). For any nearest polar projection Pp, a0 >= 0, and t > 0,
+      proves P(Zfarkas w (W a0 + z) >= sqrt(delta) + t) <= exp(-t^2/2).
+  - source: Theorem 1 Part 3 (statistical dimension bound, v2 line 141)
+    lean: WeakLensingIACone.thm1_3_delta_le
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For any nearest polar projection Pp, the Gaussian second moment
+      E ||Pp z||^2 is at most D.
+  - source: Theorem 2 (2x2 block PSD characterization, v2 lines 154, 170)
+    lean: WeakLensingIACone.thm2_block_psd_iff
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, block2 A beta gamma is PosSemidef iff beta^2 <= A * gamma.
+  - source: Theorem 2 Part 1 (convexity of 2x2 profile, v2 lines 154–164)
+    lean: WeakLensingIACone.thm2_1_convex
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. In any complete real inner product space V, A -> chi2_2x2 ... A is convex on
+      (0, infinity).
+  - source: Theorem 2 Part 1 (Slater feasibility, v2 line 164)
+    lean: WeakLensingIACone.thm2_1_slater
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, strictly positive definite 2x2 blocks and positive B-mode
+      coefficients exist.
+  - source: Theorem 2 Part 1 (sublevel connectedness, v2 line 164)
+    lean: WeakLensingIACone.thm2_1_sublevel
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Every sublevel set {A > 0 : chi2_2x2 ... A <= c} is order-connected (an
+      interval, possibly empty).
+  - source: Theorem 2 (attainment of 2x2 minimum, v2 line 154)
+    lean: WeakLensingIACone.thm2_min_attained
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, feasible coefficients attain the infimum chi2_2x2 in (3.3).
+  - source: Theorem 2 Part 2 (weak duality, v2 lines 166–168)
+    lean: WeakLensingIACone.thm2_2_weak
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, every dual-feasible pair (lam, t) of (3.4) bounds chi2_2x2(A) from
+      below (affine in A).
+  - source: Theorem 2 Part 2 (strong duality (3.4), v2 lines 166–167)
+    lean: WeakLensingIACone.thm2_2_strong
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, chi2_2x2(A) is the greatest feasible dual value in (3.4) (zero gap
+      and attained dual maximum).
+  - source: Theorem 2 Part 3(a) (unconstrained collapse, v2 line 170)
+    lean: WeakLensingIACone.thm2_3a
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For noiseless data A0 * wGG with wGG in span(range wGI), dropping PSD gives
+      chi2_noPSD = 0 for all A > 0.
+  - source: Theorem 2 Part 3(b) (pointedness coercivity constant kappa_1, v2 lines 170–192)
+    lean: WeakLensingIACone.thm2_3b_kappa
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Under IsPerpProj wGI P and Hpt wGI wII wIIB P, there exists kappa_1 > 0
+      controlling active nonnegative auto-block mass.
+  - source: Theorem 2 Part 3(b) (local quartic and global quadratic walls (3.5), v2 lines 192–194)
+    lean: WeakLensingIACone.thm2_3b_walls
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Under IsPerpProj wGI P, Hpt wGI wII wIIB P, A0 > 0, and noiseless data with
+      wGG = -sum_b eta_b wGI_b != 0, proves the local quartic wall for 0 < A with |A - A0| <= c_0 * A
+      (c_CS > 0 depending on c_0 > 0) and the global quadratic wall for A >= 2 A0.
+  - source: Theorem 3 Part 1 (convexity of 3x3 profile, v2 lines 218–225)
+    lean: WeakLensingIACone.thm3_1_convex
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For Sig.PosDef and any linear map pred, the infimum profile chi2Prof is convex
+      on (0, infinity).
+  - source: Theorem 3 Part 1 (Slater feasibility, v2 line 225)
+    lean: WeakLensingIACone.thm3_1_slater
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For A > 0, strictly positive definite 3x3 blocks with (0,0) entry A and
+      positive B-mode coefficients exist.
+  - source: Theorem 3 Part 1 (Cauchy–Schwarz minors and Schur bound (3.6a)–(3.6b), v2 lines 225–227)
+    lean: WeakLensingIACone.thm3_1_minors
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Every PSD 3x3 block with M 0 0 = A > 0 satisfies both Cauchy–Schwarz minors
+      and the coupled Schur constraint.
+  - source: Theorem 3 Part 1 (strict radial separation, v2 lines 228, 263)
+    lean: WeakLensingIACone.thm3_1_separation
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. With s <= chi_max, opposite support across s makes nL * n vanish almost
+      everywhere and lensKer * n vanish everywhere.
+  - source: Theorem 3 Part 1 (asymptotic lower wall (3.6c), v2 lines 228–230, 261–263)
+    lean: WeakLensingIACone.thm3_1_lowerWall
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Under Sig.PosDef, the stated linear gamma_t and clustering row forms, and
+      global clustering coercivity on nonnegative m, proves the epsilon–delta lower-wall bound
+      against the marginal quadratic form on S_gamma.
+  - source: Theorem 3 Part 2 (Cholesky upper bound, v2 line 232)
+    lean: WeakLensingIACone.thm3_2_chol
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For Sig.PosDef and A > 0, chi2Prof <= chi2Chol (one-sided upper bound on
+      infima; no attainment or strictness claim).
+  - source: Theorem 3 Part 3(a) (CMB-lensing bound (3.7a), v2 lines 234–243)
+    lean: WeakLensingIACone.thm3_3a
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. When feasible predictions on S_kappa equal A * yfid, the marginal quadratic
+      form on S_kappa bounds chi2Prof(A) from below under general positive definite covariance.
+  - source: Theorem 3 Part 3(b) (additive CMB-lensing bound (3.7b), v2 lines 251–252, 265)
+    lean: WeakLensingIACone.thm3_3b
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Under Sig.PosDef, explicit amplitude-only CMB prediction law h_kappa
+      (pred (M, g) i = A * yfid i on S_kappa for every feasible block input), disjoint S3 and
+      S_kappa, and zero cross-covariance between S3 and S_kappa, proves
+      chi2Prof(S3) + marginal quadratic form(S_kappa) <= chi2Prof(A) for the infimum profiles.
+  - source: Theorem 4 Part 1 & Part 2(a) (finite-grid block-kernel PSD and TATT inclusion, v2 lines 281, 293)
+    lean: WeakLensingIACone.thm4_1_kernel_psd
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For any finite measure P and square-integrable complex random vectors on a
+      finite radial grid, blockKernel P X and its real part are PSD (covering square-integrable
+      TATT fields).
+  - source: Theorem 4 Part 1 (integrated congruence positivity (3.8), v2 lines 281–283)
+    lean: WeakLensingIACone.thm4_1_congruence
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Pointwise PSD kernels Mk and integrable entries of W Mk W^T integrate to a PSD
+      matrix against any measure mu on finite radial grids (neither physical transfers nor
+      continuum radial limit formalized).
+  - source: Theorem 4 Part 2(a) (linear-NLA boundary, v2 line 293)
+    lean: WeakLensingIACone.thm4_2a_nla
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. nlaBlock Pdd C1 has det = 0, is PSD for Pdd >= 0, and is never PosDef (rank at
+      most one: rank one when Pdd > 0, zero when Pdd = 0).
+  - source: Theorem 4 Part 2(a) (equal-time interiority, v2 line 293)
+    lean: WeakLensingIACone.thm4_2a_interior
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. A PSD 2x2 block with det M > 0 and pB > 0 has a positive open neighborhood of
+      positive definite symmetric blocks and positive B-mode values.
+  - source: Theorem 4 Part 2(a) (coherent time slices, v2 line 293)
+    lean: WeakLensingIACone.thm4_2a_coherent
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional existence theorem on concrete real 2x2 matrices (no extra hypotheses beyond
+      standard Mathlib real matrix definitions). Constructs a positive definite 2x2 block M whose
+      coherent 2x2 block repetition fromBlocks M M M M is PSD but not positive definite.
+  - source: Theorem 4 Part 2(b) (piecewise-constant pointwise PSD, v2 line 301)
+    lean: WeakLensingIACone.thm4_2b_blocks
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Any cell assignment from a family of PSD 2x2 blocks and nonnegative B-mode
+      values yields PSD blocks and nonnegative B-modes at every point.
+  - source: Theorem 4 Part 2(b) (piecewise-constant unequal-time kernel PSD, v2 lines 301, 314)
+    lean: WeakLensingIACone.thm4_2b_kernel
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. On every finite radial grid, copying each PSD block within its cell and
+      setting cross-cell blocks to zero yields a PSD unequal-time block kernel.
+  - source: Theorem 4 Part 3 (exact simple-null calibration (3.9), v2 lines 305–307)
+    lean: WeakLensingIACone.thm4_3_calibration
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For measurable i.i.d. statistics (observed and N Monte Carlo draws) under a
+      probability measure P, P(pcal <= alpha) <= ofReal alpha (conservative control with ties at a
+      fixed simple null).
+  - source: Theorem 5 Part 1 (off-diagonal II vanishing, v2 lines 321–327)
+    lean: WeakLensingIACone.thm5_1_II_diag
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For disjoint bins and distinct a != b, the integral of n a * n b * w vanishes
+      for every radial weight w.
+  - source: Theorem 5 Part 1 (upper-triangular GI support, v2 line 327)
+    lean: WeakLensingIACone.thm5_1_GI_upper
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. With edge B <= chi_max, earlier kernels (b < a) vanish everywhere on bin a,
+      other densities (i != a) vanish almost everywhere on bin a (integrating to zero against any
+      weight), and B - a cross pairs (a, b) with b > a remain.
+  - source: Theorem 5 Part 2(b) (flat-FLRW kernel factorization (3.10b), v2 lines 347–348)
+    lean: WeakLensingIACone.thm5_2b_kernel
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. With edge B <= chi_max and arbitrary F, for b > a the lensing kernel on bin a
+      equals F(chi) * (1 - chi * invMean b).
+  - source: Theorem 5 Part 2(b) (radial moment identity, v2 lines 347–349, 362–363)
+    lean: WeakLensingIACone.thm5_2b_moments
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. With edge B <= chi_max and integrable weighted zeroth and first moments,
+      gi = moment 0 - moment 1 * invMean b for every b > a.
+  - source: Theorem 5 Part 2 (pair and excess counts, v2 lines 338, 350)
+    lean: WeakLensingIACone.thm5_2_counts
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Proves card (Pairs B) = choose(B, 2), both excess identities, positivity
+      thresholds (B >= 3 and B >= 4), and choose(10 - 2, 2) = 28.
+  - source: Theorem 5 Part 2(a) (piecewise-constant rank (3.10a), v2 lines 337–339)
+    lean: WeakLensingIACone.thm5_2a_rank
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Constant spectra scale each foreground row direction; rank <= B - 1 and
+      codimension >= choose(B - 1, 2), with equality assuming every bin direction is nonzero.
+  - source: Theorem 5 Part 2(b) (continuous-radial rank (3.10c), v2 lines 347–350)
+    lean: WeakLensingIACone.thm5_2b_rank
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For B >= 2, DisjointBins, edge B <= chi_max, and integrable moments, proves
+      membership in giSpan, row dimension <= min(2, B - a), total rank <= 2B - 3, and codimension
+      >= choose(B - 2, 2).
+  - source: Theorem 5 Part 2(b) (strict decrease of inverse-distance means, v2 line 351)
+    lean: WeakLensingIACone.thm5_2b_mu_strict
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. Ordered normalized disjoint bins satisfy invMean (b + 1) < invMean b for
+      1 <= b < B and 0 < invMean B when 1 <= B.
+  - source: Theorem 5 Part 2(b) (exact dimension of giSpan, v2 lines 351, 364)
+    lean: WeakLensingIACone.thm5_2b_exact
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For B >= 2 and strictly decreasing mu_2 > ... > mu_B, finrank(giSpan) = 2B - 3
+      and orthogonal complement finrank = choose(B - 2, 2).
+  - source: Theorem 5 Part 2(b) (exact rank realization, v2 lines 351, 364)
+    lean: WeakLensingIACone.thm5_2b_generic
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For positive continuous F on (0, infinity), DisjointBins, edge B <= chi_max,
+      and B >= 2, the row-indexed foreground GI vectors from P = 1 and P(chi) = chi across every
+      foreground bin a = 1, ..., B - 1 span all of giSpan.
+  - source: Theorem 5 (dual-cone embedding of geometric nulling, v2 lines 356, 364)
+    lean: WeakLensingIACone.thm5_dual
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional. For the matching angular design (cross and auto pairs), given invertible L,
+      auto-only xII and xIIB columns (vanishing on cross pairs), xGI columns whose cross parts lie
+      in a subspace U, and a cross-supported vector v orthogonal to U, the pair (c * L^T v, 0) is
+      dual-feasible in (3.4) with all three column pairings vanishing (real-space lift H^T u = v
+      outside).
+acknowledgements: >-
+  Uses Mathlib v4.35.0 for EuclideanSpace, Matrix.PosSemidef and PosDef, Bochner and interval
+  integrals, ProbabilityTheory.stdGaussian, iIndepFun and IdentDistrib, ConvexOn, and finite
+  dimensional linear algebra (Submodule and Module.finrank).
