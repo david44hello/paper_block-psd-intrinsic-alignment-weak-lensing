@@ -1,10 +1,13 @@
 # Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v2` (December 20, 2026; wording update, mathematics and Lean source unchanged from `v1`)  
-**Zenodo DOI:** [`v2`: 10.5281/zenodo.25454812](https://doi.org/10.5281/zenodo.25454812) · [`v1`: 10.5281/zenodo.25325013](https://doi.org/10.5281/zenodo.25325013) · [Latest version: 10.5281/zenodo.25325012](https://doi.org/10.5281/zenodo.25325012)
+**Version:** v3  
+**Permanent record:** https://mathpreprints.org/IZMTH.HGATF  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25551207  
+**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25325012  
+**Preprint (Hexagon):** https://hexagonmath.org/2612.04532
 
-This repository contains the frozen manuscript (`v2`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`, unchanged from `v1`) for *Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave*.
+This repository contains the manuscript, its LaTeX source, and the Lean 4 formalization (`lean/`, `comparator/`).
 
 ## Summary
 
@@ -14,15 +17,15 @@ Weak-lensing surveys infer a matter-clustering amplitude `S_8` that lies `2–3�
 
 | Path | Description |
 | --- | --- |
-| `paper/block_psd_intrinsic_alignment_weak_lensing_v2.pdf` | Frozen `v2` manuscript PDF (21 pages; MD5 `cc0f410664f8d7ad5e97755f7a1aeab9`) |
-| `paper/block_psd_intrinsic_alignment_weak_lensing_v2.tex` | Public LaTeX source for `v2` (MD5 `426ebac200762ca25bab30a7e27a700f`) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`47` mapped declarations across `35` `.lean` files, `0` custom axioms; byte-identical to `v1`) |
+| `paper/block_psd_intrinsic_alignment_weak_lensing_v3.pdf` | Manuscript PDF (`v3`, 21 pages) |
+| `paper/block_psd_intrinsic_alignment_weak_lensing_v3.tex` | LaTeX source (`v3`) |
+| `lean/` | Lean 4 formalization, statement by statement in `lean/CLAIM_MAP.tsv` |
 | `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`; byte-identical to `v1`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-The main results are verified in Lean 4 given the stated hypotheses described next, checked with `lake comparator` using `nanoda 0.4.32` (zero custom axioms; `47` mapped declarations across `35` `.lean` files: `46` proved directly and `1` proved given Gaussian concentration for Lipschitz functions [Borell 1975; Tsirelson, Ibragimov, and Sudakov 1976]). Specifically, Theorems 1–5 are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), including positivity in (3.8) on finite radial grids; display (3.2) uses Gaussian concentration for Lipschitz functions as an explicit hypothesis. The physical construction of the spectra, the extended-Limber rate, the numerical analyses of Sections 4–7, and the Section 8 open questions remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 41 of 47 checked statements are proved unconditionally (Theorem 2, and in matrix form the parts of Theorems 1 and 3–5 on cones, convexity, duality, the Cholesky loss bound, ranks, with equality in Equation 3.10a when the vector of every foreground bin is nonzero, and calibration for independent, identically distributed statistics, where spectra and integrands are assumed integrable and the positivity in Equation 3.8 and the kernels of Theorem 4 are taken on finite radial grids), and 6 (the tail bound in Equation 3.2, the inner approximation in Part 1 of Theorem 1, the lower bound in Equation 3.6c under the clustering coercivity supposed in Theorem 3, the lower bounds in Equations 3.7a and 3.7b, and the nulling statement of Theorem 5 for angular data) are proved from Gaussian concentration for Lipschitz functions, cited from Borell, 1975, and from Tsirelson, Ibragimov, and Sudakov, 1976, and from the form of the block columns and predictions, which this paper derives by hand, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems 1 and 3–5 with their multipole sums, continuous radial integrals, and random fields, the extended-Limber rate in Theorem 4, the example without a minimizer and the primal–dual certificate in Part 2 of Theorem 3, and the survey analyses are not formalized as stated.
 
 ## How to Verify
 
