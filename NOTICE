@@ -1,1 +1,9 @@
 Copyright (C) Dave Goel 2026--now.
+
+Third-party attributions:
+- lean/WeakLensingIACone/Proofs/GaussianConcentration/ contains Lean 4
+  Gaussian Lipschitz concentration proofs adapted under the Apache License 2.0
+  from nitromannitol/Lattice-Probability
+  (https://github.com/nitromannitol/Lattice-Probability), itself adapted from
+  Leonardo Bonanno, leobon12/lean-formalizations
+  (https://github.com/leobon12/lean-formalizations).

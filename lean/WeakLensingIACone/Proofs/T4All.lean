@@ -18,7 +18,7 @@ namespace WeakLensingIACone
 # Proofs of Theorem 4 (rows `thm4_*`)
 
 Part 1: the unequal-time block kernel is PSD (and so is its real part); positive linear
-congruence preserves PSD. Part 2: the rank-one NLA block, interior of the PSD cone, coherent
+congruence preserves PSD. Part 2: the rank-at-most-one NLA block, interior of the PSD cone, coherent
 slices, piecewise-constant blocks. Part 3: the Monte Carlo p-value is calibrated under iid.
 -/
 

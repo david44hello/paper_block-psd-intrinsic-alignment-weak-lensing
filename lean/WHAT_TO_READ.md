@@ -1,68 +1,159 @@
-# What to read
+# Proof guide (`WeakLensingIACone`)
 
-This folder proves in Lean 4, with Lean's mathematical library (Mathlib), mathematical results from the five theorems of the paper *Nonparametric Block-PSD Intrinsic-Alignment Semidefinite Programs, Sharp Quadratic Cauchy–Schwarz Constraints, and a Four-Survey Stage-III Weak Gravitational Lensing Audit*: cones of positive semidefinite (PSD) matrices, convex profiles of least-squares fits over PSD blocks, their duals, Gaussian tail bounds, Monte Carlo calibration and ranks of tomographic bin designs.
+This guide maps all **62 proved declarations** in `WeakLensingIACone` to Theorems 1–5 of *Cosmic
+Clumpiness Range Narrows Without Guessing How Galaxies Behave* (version 3,
+[DOI 10.5281/zenodo.25551207](https://doi.org/10.5281/zenodo.25551207); concept
+[DOI 10.5281/zenodo.25325012](https://doi.org/10.5281/zenodo.25325012)), proved on Lean `v4.35.0`
+and Mathlib `v4.35.0` using only Lean's three standard axioms and no cited-theorem hypotheses,
+each under the mathematical hypotheses written in `RegistryChallenge.lean`.
 
-The data space is a complete real inner product space (Theorem 2; in the paper it is finite-dimensional), a Euclidean space (Theorem 1) or a finite set of observables with a positive definite covariance (Theorem 3). The forward models are linear, with the structural assumptions stated for each result, and integrals carry the stated integrability conditions. For (3.8), positivity of the integrated congruence is proved on finite radial grids. The physical construction of the angular spectra from the matter, intrinsic-alignment and galaxy fields is not formalized; where a theorem uses a consequence of that construction (for example that a foreground lens bin and a background source bin do not overlap), the consequence is an explicit hypothesis of the Lean statement.
+The comments above the compared theorems name all hypotheses. All other comments of the library,
+also those at the head of a file, are short descriptions. They do not always repeat each
+hypothesis. What is proved is the Lean statement below the comment.
 
-One cited result is taken as given: Gaussian concentration for 1-Lipschitz functions under the standard Gaussian measure, P(f ≥ E f + t) ≤ exp(−t²/2) for t > 0 (Borell 1975; Tsirelson, Ibragimov and Sudakov 1976; in this form Bandeira, Boedihardjo and van Handel, *Matrix Concentration Inequalities and Free Probability*, Lemma 4.13, p. 29, arXiv:2108.06312). It is the hypothesis `BorellTIS` of the single theorem `thm1_3_borellTIS`, display (3.2). It is not an axiom. The Lean files contain no axioms of their own, and no computer check is taken as given.
+## Conventions and normalizations
 
-The paper's claims are listed in [CLAIM_MAP.tsv](CLAIM_MAP.tsv), each with its Lean theorem or the reason it is outside the formalization. The statements are in [WeakLensingIACone/Paper/Statements.lean](WeakLensingIACone/Paper/Statements.lean), the definitions in [WeakLensingIACone/Defs/](WeakLensingIACone/Defs). [AUDIT.md](AUDIT.md) lists the axioms Lean reports for each theorem.
+- **Farkas–Moreau (`thm1_3_*`):** `Z_Farkas(w, w_obs) := inf_{a ≥ 0} ‖w_obs - ∑_b a_b w_b‖_2`
+  (unsquared Euclidean norm) and negative polar cone `polar w := {u : ⟨u, w_b⟩ ≤ 0 ∀ b}`.
+- **`2 × 2` profile and dual (`thm2_*`, `thm5_dual*`):** `χ²_{2×2}(A) := inf ‖w_obs - A w_GG - pred‖²`
+  (no `1/2` factor); `dualObj2 = 2⟨λ, w_obs - A w_GG⟩ - ‖λ‖² - A ∑_b t_b` under `t_b ≥ 0`,
+  `⟨λ, w_{II,b}⟩ ≤ 0`, `⟨λ, w_{IIB,b}⟩ ≤ 0`, and `⟨λ, w_{GI,b}⟩² ≤ -2 t_b ⟨λ, w_{II,b}⟩`.
+- **`3 × 3` profile and dual (`thm3_*`):** `1`-indexed matrix entries `m_{ij}` (`(1,2,3) = (δ,I,g)`)
+  correspond to `0`-indexed `M (i-1) (j-1)` in Lean; `qform Σ r = rᵀ Σ⁻¹ r` (no `1/2` factor);
+  `dualObj3 = 2 λᵀ y - λᵀ Σ λ - A ∑_b t_b` under `Z_b ⪰ 0`,
+  `2 λᵀ pred(M, 0) = ∑_b (t_b M_{b,00} - Tr(Z_b M_b))`, and `λᵀ pred(0, g) ≤ 0` for `g ≥ 0`.
+- **Random-field integrals (`thm4_*`):** `blockKernel` and `contCrossPower` are unnormalized
+  `L²(P)` Gram integrals against any finite measure `P` (rescaled by `P(Ω)`);
+  `curvedSkySpec W M = (2/π) ∫_0^∞ k² dk ∬_{ℝ²} W(k, χ₁) M(k; χ₁, χ₂) W(k, χ₂)ᵀ dχ₁ dχ₂`.
+- **Monte Carlo calibration (`thm4_3_*`):** `p_cal = (1 + #{1 ≤ m ≤ N : T_m ≥ T_0}) / (1 + N)`
+  and `Δχ²(A_0; y) := χ²(A_0; y) - inf_{A ∈ I} χ²(A; y)` (signed baseline `inf_{A ∈ I}`).
+- **Disjoint bins (`thm5_*`):** `DisjointBins B edge n` requires strictly increasing bin edges
+  with `0 < edge 0` and unit-normalized densities `∫_{edge (i-1)}^{edge i} n_i(χ) dχ = 1`.
 
-## Proved
+## Module layout
 
-Theorem 1 (the pure-shear cone):
+- `WeakLensingIACone/Defs/Unified.lean` — all 69 mathematical definitions for Theorems 1–5
+  matching the definition prefix of `RegistryChallenge.lean` byte-for-byte (re-exported by
+  `Defs/Thm1.lean` through `Defs/Thm5.lean` and `Defs/Lifts.lean`).
+- `WeakLensingIACone/Paper/Statements.lean` — 47 baseline declarations (including `thm1_3_borellTIS`
+  proved directly from Mathlib without any external hypothesis).
+- `WeakLensingIACone/Paper/LiftStatements.lean` — 15 continuum, physical-kernel, and bridge
+  declarations.
+- `WeakLensingIACone/Proofs/GaussianConcentration/` — 6-module Apache-2.0 Gaussian Lipschitz
+  concentration proof (adapted from `nitromannitol/Lattice-Probability` / Leonardo Bonanno's
+  `leobon12/lean-formalizations`) discharging Borell–TIS inside `Proofs/Thm1Part3Gaussian.lean`.
+- `WeakLensingIACone/Proofs/LiftThm1.lean`, `LiftThm3.lean`, `LiftThm4.lean`, `LiftThm5.lean` —
+  proofs of the 15 lift declarations.
+- `RegistryChallenge.lean`, `RegistrySolution.lean`, `comparator.json`, `PrintAxioms.lean`,
+  `CLAIM_MAP.tsv`, `formalization.yaml` — standalone Mathlib-only statement file (62 compared
+  theorems, under 1,000 lines and 100 KiB), solution entry point, comparator configuration,
+  axiom-check script, claim map, and registry metadata.
 
-- `thm1_1_cone`, `thm1_1_caratheodory`: for a radial kernel q that is continuous and nonzero on [χ_min, χ_cut], the set K_GG of matrices ∫ q qᵀ dν over finite measures ν carried by that interval is a closed, pointed convex cone of PSD matrices, and each of its elements is a nonnegative combination of at most (B+1 choose 2) rank-one matrices q(χ_r) q(χ_r)ᵀ.
-- `thm1_1_finCone_closed`, `thm1_1_inner`: the finite cone K̃_B = {W a : a ≥ 0} is closed, and it lies in the whitened image of K_GG when each block column is the whitened image of an element of K_GG.
-- `thm1_2_invariance`: every pure-shear model with a nonnegative integrable matter spectrum carried by the interval lies in K_GG.
-- `thm1_3_farkas`, `thm1_3_attained`, `thm1_3_sigma`: display (3.1) in both forms, for every data vector, with the maximum attained as stated.
-- `thm1_3_borellTIS`, `thm1_3_delta_le`: display (3.2) given Gaussian concentration, and δ ≤ D.
+## Theorem-by-theorem summary
 
-Theorem 2 (the 2×2 block-PSD profile):
+### Theorem 1 (12 declarations)
+- `thm1_1_cone`, `thm1_1_caratheodory`, `thm1_1_finCone_closed`, `thm1_1_inner`,
+  `thm1_1_inner_multi`: closed pointedness, convexity, and Carathéodory decomposition of `K_GG`
+  for continuous nowhere-zero `q` on `[a, c]`; closed polyhedral `K̃_B`; `thm1_1_inner` proves
+  single-multipole containment for blocks assumed to lie in `K_GG`; `thm1_1_inner_multi` proves,
+  for `0 < a` and continuous `q` on `[a, c]`, multi-multipole real-space cone `K_GG^obs`
+  convexity, scaling, and closed polyhedral inner approximation `K̃_B ⊆ L⁻¹ K_GG^obs` for
+  measurable nonnegative integrable block spectra carried by `[a, c]`.
+- `thm1_2_invariance`, `thm1_2_invariance_obs`: for `0 < a`, continuous `q` on `[a, c]`, and
+  measurable nonnegative integrable `Pdd` carried by `[a, c]`, single- and multi-multipole
+  matter-power and bounded measurable baryonic-suppression invariance (`0 ≤ S ≤ M`), including
+  finite weighted `J_0`/`J_4` Hankel sums over finitely many multipoles
+  (`hankelObs (pureShearHankelWeight ...)`).
+- `thm1_3_farkas`, `thm1_3_attained`, `thm1_3_sigma`, `thm1_3_borellTIS`, `thm1_3_delta_le`:
+  Farkas–Moreau duality `(3.1)`, attainment of primal and dual optima, whitened-to-covariance
+  equivalence, Gaussian tail concentration `(3.2)` for `a_0 ≥ 0`, `t > 0` via
+  `GaussLipConcentration`, and statistical dimension bound `δ ≤ D`.
 
-- `thm2_block_psd_iff`, `thm2_min_attained`: for A > 0 a block is PSD exactly when β_b² ≤ A γ_b, and the minimum in (3.3) is attained.
-- `thm2_1_convex`, `thm2_1_slater`, `thm2_1_sublevel`: the profile is convex on (0, ∞), strictly feasible, and each sublevel set is an interval.
-- `thm2_2_weak`, `thm2_2_strong`: every feasible dual pair of (3.4) bounds the profile from below, and strong duality holds with the dual maximum attained.
-- `thm2_3a`, `thm2_3b_kappa`, `thm2_3b_walls`: Part 3, including the constant κ₁ under (H_pt) and both loss walls of (3.5). The local quartic wall holds for every c₀ > 0; A in (3.5) is the evaluated amplitude A₀ + δA.
+### Theorem 2 (10 declarations)
+- `thm2_block_psd_iff`, `thm2_min_attained`, `thm2_1_convex`, `thm2_1_slater`, `thm2_1_sublevel`,
+  `thm2_2_weak`, `thm2_2_strong`, `thm2_3a`, `thm2_3b_kappa`, `thm2_3b_walls`: in a complete real
+  inner product space `V`, `2 × 2` block-PSD convexity, Slater feasibility, sublevel connectedness,
+  attained minimum (`A > 0`), exact strong duality `(3.4)` (`A > 0`), unconstrained no-PSD collapse
+  (`A_0 > 0`, noiseless `A_0 w_GG`, `w_GG ∈ span(range(W_GI))`), and conditional local quartic
+  (`A > 0`, `|A - A_0| ≤ c_0 A`, with `c_CS` depending on `c_0, A_0, η` and the design) / global
+  quadratic (`A ≥ 2 A_0`, with `c_∞` depending on `A_0, η` and the design) loss walls `(3.5)`
+  under `(H_pt)` when `w_GG = -W_GI η ≠ 0`.
 
-Theorem 3 (the 3×3 block-PSD profile and CMB lensing):
+### Theorem 3 (12 declarations)
+- `thm3_1_convex`, `thm3_1_slater`, `thm3_1_minors`, `thm3_1_separation`,
+  `thm3_1_separation_ggamma`, `thm3_1_lowerWall`: for `Sig.PosDef`, global convexity on `(0, ∞)`,
+  Slater feasibility, Cauchy–Schwarz / Schur minors `(3.6a)`–`(3.6b)` (`A > 0`), strict radial
+  separation (`s ≤ χ_max`, `n_L = 0` above `s`, `n_S = 0` below `s`) vanishing and standalone Eq.
+  `(2.3)` `C_ggamma` elimination of `gI` and magnification-`GI` for arbitrary `α` (plus linear
+  `(m_13, m_11)` reduction on interval-integrable `K`-block weights), and the `ε–δ` lower-wall
+  limit `(3.6c)` under global clustering coercivity and the assumed linear `γ_t` and clustering
+  prediction forms.
+- `thm3_2_chol`, `thm3_2_nonattainment`, `thm3_2_primal_dual_cert`: Cholesky upper bound on
+  infima (`Sig.PosDef`, `A > 0`), explicit non-attainment at `A = 1` with target `(0, 1)` on
+  `1`-indexed `(m_33, m_23)`, and `3 × 3` conic weak duality with primal–dual attainment certificate.
+- `thm3_3_cmb_linear`, `thm3_3a`, `thm3_3b`: standalone `n_κ ≡ 0` CMB-lensing linearity in
+  `Blocks3 K` with `C_kk = A C_kk^fid` under five interval-integrability hypotheses, plus the
+  `6 × 2pt` Schur lower bounds `(3.7a)`–`(3.7b)` (`Sig.PosDef`, `A > 0`, assuming `h_κ` on `S_κ`,
+  and disjoint `S_3, S_κ` with zero cross-covariance for `(3.7b)`).
 
-- `thm3_1_convex`, `thm3_1_slater`, `thm3_1_minors`: convexity, strict feasibility, (3.6a) and (3.6b).
-- `thm3_1_separation`, `thm3_1_lowerWall`: strict radial separation makes the gI integrand vanish almost everywhere and the magnification-GI integrand vanish everywhere; (3.6c) in ε–δ form, with the form of the γ_t and clustering predictions and global clustering coercivity as hypotheses.
-- `thm3_2_chol`, `thm3_3a`, `thm3_3b`: Part 2, (3.7a) and (3.7b).
+### Theorem 4 (13 declarations)
+- `thm4_1_kernel_psd`, `thm4_1_congruence`, `thm4_1_continuous_eq38`, `thm4_1_curved_sky_kernels`:
+  finite-grid unnormalized `L²(P)` Gram-kernel PSD under finite measure `P`, finite-grid
+  integrated congruence positivity, continuous Eq. `(3.8)` triple-integral `curvedSkySpec` PSD
+  (under Fubini and `k`-integrability) together with finite-grid `RadialPSD` under pointwise
+  `L²(P)`, and specialization to `curvedSkyTransfer` combining `sphericalBessel`,
+  `spin2GradKernel`, and `tattHelicityKernel` (`h = 0, 1, 2`) for every `ℓ ≥ 2`.
+- `thm4_2a_tatt_continuum`, `thm4_2a_nla`, `thm4_2a_interior`, `thm4_2a_coherent`: for
+  real-valued fields `δ, δ_m, δ_g, s` on a finite radial grid `Fin R` (no wavenumber `k`),
+  symmetric traceless `tattTensor` with concrete sky-plane spin-2 projections `skyProjE`/`skyProjB`,
+  unnormalized `L²(P)` PSD Gram kernels for square-integrable fields, pure linear-NLA boundary
+  (`γ_E = (C_1 (k̂·e₁)²/2) δ_m`, `γ_B = 0`, `det = 0`, `P_II^B = 0`, rank `1` when
+  `∫ |δ_m|² dP > 0` and `0` when `= 0`) derived directly from `C_{1δ} = C_2 = 0`, orthonormal
+  `(e₁, e₂)` with `k̂·e₂ = 0`, and `tidalTensor`, positive definiteness of the `3 × 3` equal-time
+  block from `det M_eq > 0` (while open-neighborhood strict interiority in symmetric matrix and
+  B-mode coordinates is proved for `2 × 2` blocks in `thm4_2a_interior`), and coherent-slice
+  singularity counterexample.
+- `thm4_2b_blocks`, `thm4_2b_kernel`, `thm4_2b_continuum_kblock`: finite `K`-block
+  piecewise-constant PSD cone inclusion (uncorrelated cells) pointwise, on finite grids, via
+  `RadialPSD`, and through `curvedSkySpec` under radial cell-wise and `k`-integrability.
+- `thm4_3_calibration`, `thm4_3_gaussian_sdp_calibration`: exact finite-sample rank-exchangeable
+  calibration `(3.9)` (`P(p_cal ≤ α) ≤ max(α, 0)`), plus continuity, measurability, nonnegativity
+  for `A_0 ∈ I`, and exact Type-I control of `deltaChi2_2x2` and `deltaChi2_3x3` for nonempty
+  `I ⊆ (0, ∞)`, `A_0 > 0`, `Sig.PosDef`, and measurable i.i.d. draws `y_0 + L z^(m)`.
 
-Theorem 4 (operator PSD, inclusions, calibration):
-
-- `thm4_1_kernel_psd`, `thm4_1_congruence`: the unequal-time block kernel of square-integrable fields on every finite radial grid is PSD (and so is its real part), and spectra built from PSD kernels by positive linear congruence, integrated against any measure in k with integrable entries, are PSD (for (3.8), positivity of the integrated congruence is proved on finite radial grids). The kernel statement covers every square-integrable TATT field.
-- `thm4_2a_nla`, `thm4_2a_interior`, `thm4_2a_coherent`, `thm4_2b_blocks`, `thm4_2b_kernel`: the pure linear-NLA block has rank at most one (rank one for positive matter power) and lies on the boundary; pointwise interiority of the 2×2 symmetric equal-time block where P_II^B > 0 and det M > 0; two coherent time slices can be jointly singular; piecewise-constant PSD families are PSD pointwise and their same-cell unequal-time kernels are PSD on every finite grid.
-- `thm4_3_calibration`: display (3.9) for independent, identically distributed statistics at a fixed simple null.
-
-Theorem 5 (disjoint tomographic bins):
-
-- `thm5_1_II_diag`, `thm5_1_GI_upper`: Part 1.
-- `thm5_2_counts`, `thm5_2a_rank`: (3.10a), with equality when every bin's direction is nonzero.
-- `thm5_2b_kernel`, `thm5_2b_moments`, `thm5_2b_rank`, `thm5_2b_mu_strict`, `thm5_2b_exact`, `thm5_2b_generic`: (3.10b), the moment identity, (3.10c), μ₂ > ⋯ > μ_B > 0, the exact rank 2B − 3, and its realization: for positive continuous F, the spectra P_δI ≡ 1 and P_δI(χ) = χ span each foreground row, of dimension min(2, B − a).
-- `thm5_dual`: geometric nulling vectors give dual-feasible points of (3.4), for the matching angular design.
+### Theorem 5 (15 declarations)
+- `thm5_1_II_diag`, `thm5_1_GI_upper`: unit-normalized disjoint-bin `II` diagonalization and the
+  three upper-triangular `GI` support ingredients (`edge B ≤ χ_max`: earlier kernels vanish on
+  bin `a`, other densities integrate to `0` on bin `a`, and `{a+1,…,B}` has `B - a` elements; no
+  `GI` matrix is defined).
+- `thm5_2_counts`, `thm5_2a_rank`, `thm5_2a_generic`: cross-pair excess counts (`28` at `B = 10`,
+  second excess identity for `B ≥ 2`) and piecewise-constant rank `≤ B - 1` (natural subtraction),
+  upgraded in `thm5_2a_generic` to exact rank `B - 1` and excess `(B - 1 choose 2)` from
+  `DisjointBins`, positive continuous `F` on `(0, ∞)`, `edge B ≤ χ_max`, and `B ≥ 2`.
+- `thm5_2b_kernel`, `thm5_2b_moments`, `thm5_2b_rank`, `thm5_2b_mu_strict`, `thm5_2b_exact`,
+  `thm5_2b_generic`, `thm5_2b_exact_from_bins`: kernel factorization `(3.10b)` and moment identity
+  (`1 ≤ a < b ≤ B`, `edge B ≤ χ_max`), strict ordering `μ_2 > ⋯ > μ_B > 0`, and exact equality
+  `S = giSpan` with rank `2B - 3` and excess `(B - 2 choose 2)` over all moment-integrable `P`
+  from `DisjointBins`, positive continuous `F` on `(0, ∞)`, `edge B ≤ χ_max`, and `B ≥ 2`.
+- `thm5_dual`, `thm5_dual_realspace`, `thm5_dual_realspace_obstruction`: geometric-nulling
+  dual-cone embedding in `(3.4)` for angular and real-space (`Hᵀ u = v`) designs (for invertible
+  `L`, assuming auto-supported `II`/`II^B` columns and `GI` cross parts in `U`), plus the
+  non-injective `H` obstruction (concrete `B = 3, D = 1, H = 1ᵀ` counterexample for `dim U ≤ 2`).
 
 ## Not formalized
 
-- The physical construction of the spectra: Bochner positivity of the 3D fields, parity invariance and the reality of the kernels it implies, the spherical-Bessel and helicity transfer functions, and the statement that CMB lensing adds no new PSD dimension.
-- The continuum radial limit of (3.8): Lean proves the congruence for radial integrals on every finite radial grid.
-- The extended-Limber rate O((ℓ + ½)^{−2}) of Theorem 4 Part 1, which rests on LoVerde and Afshordi (2008) and Kilbinger et al. (2017).
-- The remarks after the theorems, Sections 4–7 (data, numerics and forecasts) and the open questions and conjecture of Section 8.
-
-## Where the Lean proofs take another route
-
-- Theorem 1 Part 1: the closedness of the finite cone K̃_B is derived as a special case of the attainment argument for Theorem 2.
-- Theorem 2: the minimum in (3.3) is shown to be attained by removing the exact translation directions of the fit and bounding the remaining auto-spectrum mass; strong duality (3.4) is proved through the nearest point of the closure of the feasible predictions and the exact support function of each 2×2 block; the walls of (3.5) are proved with the active simplex, sums of column norms and Young's inequality instead of the paper's split by the smallest singular value, which gives the local wall for every c₀ > 0.
-- Theorem 3 Part 3: the marginal bound rᵀΣ⁻¹r ≥ r_Sᵀ Σ_SS⁻¹ r_S is proved from the variational inequality 2vᵀr − vᵀΣv ≤ rᵀΣ⁻¹r rather than from a block-LDU factorization.
-- Theorem 4 Part 3: exchangeability is obtained from independence and equal laws (the joint law is a product measure), and the count #{i : p_i ≤ α} ≤ α(N + 1) is proved by taking the index with the smallest statistic among those with p_i ≤ α.
-- Theorem 5 Part 2(b): the realization of the full span uses the two spectra P_δI ≡ 1 and P_δI(χ) = χ and the strict Cauchy–Schwarz inequality for the weight F n_a / χ².
-
-## How this release was checked
-
-The library was built from a clean checkout with Lean 4.35.0 and the pinned Mathlib dependencies. All 47 declaration types were checked against the statement list. Lean reported only `propext`, `Classical.choice` and `Quot.sound` for every declaration. The Gaussian concentration hypothesis in (3.2) is part of the theorem statement.
-
-The compiled modules were replayed with `leanchecker`. A separate export included all 523 project declarations and their dependencies. All seven checker runs passed on that export, using Lean’s default and paranoid kernels, lean4lean, con-leche, con-ron, the bundled NanoDa and NanoDa 0.4.32.
-
-The sandboxed `lake comparator` run accepted all 47 theorem statements with the supplied configuration. The same challenge and solution exports were checked again in `--paranoid` mode and in a separate run with NanoDa 0.4.32 selected explicitly. Both passed. Comparator checks agreement between the Lean statements and the proofs. The correspondence with the paper was reviewed separately.
+- The shear spectra `C_ℓ^E, C_ℓ^B` of Eq. `(2.3)` and deriving from `(2.3)` the column vectors
+  `w_GG, w_GI, w_II, w_II^B` and the linear map `pred` (Lean takes arbitrary vectors and an
+  arbitrary linear map), plus `w* = L^{-⊤} u*` in Theorem 1 Part 3.
+- Deriving Eq. `(3.8)` as an identity from the random field; deriving kernel reality and B-mode
+  decoupling in general from statistical parity (for pure linear NLA `C_{1δ} = C_2 = 0`, `γ_B = 0`
+  is derived directly from `skyProjB` on `tidalTensor` and an orthonormal sky frame `(e₁, e₂)`
+  with `k̂ · e₂ = 0`); open-neighborhood strict interiority for `3 × 3` TATT blocks; composing the
+  standalone separation, CMB-linearity, `II`-diagonalization, and `GI`-span (`thm5_2b_rank`)
+  bridges into `thm3_1_lowerWall` (and defining `C^gg`), `thm3_3a`/`thm3_3b`, and
+  `thm5_dual`/`thm5_dual_realspace`.
+- The cited LoVerde & Afshordi (2008) / Kilbinger et al. (2017) extended-Limber
+  `O((ℓ + 1/2)^{-2})` asymptotic expansion noted at the end of Theorem 4 Part 1.
+- The unnumbered one-slice finer-grid remark in Theorem 5, the free-matter remark, all empirical
+  Stage-III survey analyses in Sections 4–7 (DES Y3, KiDS-1000, HSC Y1, DES Y1), and the Section
+  8 open questions and §8.3 inequality/conjecture.

@@ -24,9 +24,10 @@ public import Mathlib.Probability.Independence.Basic
 /-!
 # The paper's statements
 
-One theorem per claim of Theorems 1–5 of the paper, named by the paper's numbering. Each body
-links to a proof elsewhere. Linear-algebra and probability statements are stated in the
-finite-dimensional (or general inner product space) setting in which the paper's proofs work.
+47 declarations covering the 48 formalized rows across Theorems 1–5 of the paper, named by the
+paper's numbering. Each body links to a proof elsewhere. Linear-algebra and probability statements
+are stated in the finite-dimensional (or general inner product space) setting in which the paper's
+proofs work.
 -/
 
 @[expose] public section
@@ -70,8 +71,9 @@ theorem thm1_1_inner {B D : ℕ} {K : Type*} [Fintype K] (q : ℝ → Fin B → 
     finCone (fun b => Linv (obs (Cb b))) ⊆ (fun C => Linv (obs C)) '' KGG q a c :=
   thm1_1_inner_proved q a c hq obs Linv Cb hCb
 
-/-- Theorem 1 Part 2: every continuum pure-shear model with an arbitrary nonnegative matter
-spectrum `P(χ) = P_δδ((ℓ+½)/χ, χ)` carried by `[a, c]` lies in `K_GG`. -/
+/-- Theorem 1 Part 2: for positive lower radius `a > 0`, continuous `q` on `[a, c]`, and any
+measurable nonnegative integrable matter spectrum `P(χ) = P_δδ((ℓ+½)/χ, χ)` carried by `[a, c]`,
+the matrix integral `∫ q_i q_j P / χ²` lies in `K_GG`. -/
 theorem thm1_2_invariance {B : ℕ} (q : ℝ → Fin B → ℝ) (a c : ℝ) (ha : 0 < a)
     (hq : ContinuousOn q (Set.Icc a c)) (P : ℝ → ℝ) (hPm : Measurable P) (hP0 : ∀ χ, 0 ≤ P χ)
     (hPsupp : ∀ χ, χ ∉ Set.Icc a c → P χ = 0) (hPi : Integrable P) :
@@ -107,25 +109,28 @@ theorem thm1_3_sigma {D : ℕ} {K : Type*} [Fintype K] (L : Matrix (Fin D) (Fin 
   thm1_3_sigma_proved L hL X y
 
 /-- Theorem 1 Part 3, display (3.2): under `H₀` (whitened data `W a₀ + z`, `z` standard
-Gaussian), `P(Z_Farkas ≥ √δ + t) ≤ exp(-t²/2)` with `δ = E‖P_{K̃°}(z)‖²`, given Gaussian
-concentration for Lipschitz functions (Borell–TIS, a cited result). -/
+Gaussian), `P(Z_Farkas ≥ √δ + t) ≤ exp(-t²/2)` with `δ = E‖P_{K̃°}(z)‖²`, proved unconditionally
+via Gaussian concentration for 1-Lipschitz functions (Borell–TIS). -/
 theorem thm1_3_borellTIS {D : ℕ} {K : Type*} [Fintype K] (w : K → EuclideanSpace ℝ (Fin D))
-    (hBTIS : BorellTIS (EuclideanSpace ℝ (Fin D)))
-    (Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D))
-    (hPp : ∀ z, IsProjOnto (polar w) z (Pp z)) (a0 : K → ℝ) (ha0 : ∀ b, 0 ≤ a0 b)
-    (t : ℝ) (ht : 0 < t) :
-    stdGaussian (EuclideanSpace ℝ (Fin D))
-        {z | Real.sqrt (∫ x, ‖Pp x‖ ^ 2 ∂stdGaussian (EuclideanSpace ℝ (Fin D))) + t ≤
-          Zfarkas w (coneComb w a0 + z)} ≤
-      ENNReal.ofReal (Real.exp (-t ^ 2 / 2)) :=
-  thm1_3_borellTIS_proved w hBTIS Pp hPp a0 ha0 t ht
+    (a0 : K → ℝ) (ha0 : ∀ b, 0 ≤ a0 b) (t : ℝ) (ht : 0 < t) :
+    (∃ Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D),
+      ∀ z, IsProjOnto (polar w) z (Pp z)) ∧
+    ∀ Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D),
+      (∀ z, IsProjOnto (polar w) z (Pp z)) →
+      stdGaussian (EuclideanSpace ℝ (Fin D))
+          {z | Real.sqrt (∫ x, ‖Pp x‖ ^ 2 ∂stdGaussian (EuclideanSpace ℝ (Fin D))) + t ≤
+            Zfarkas w (coneComb w a0 + z)} ≤
+        ENNReal.ofReal (Real.exp (-t ^ 2 / 2)) :=
+  ⟨One.polar_projector_exists w, fun Pp hPp => thm1_3_borellTIS_proved w Pp hPp a0 ha0 t ht⟩
 
-/-- Theorem 1 Part 3: `δ(K̃°) = E‖P_{K̃°}(z)‖² ≤ D`. -/
-theorem thm1_3_delta_le {D : ℕ} {K : Type*} [Fintype K] (w : K → EuclideanSpace ℝ (Fin D))
-    (Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D))
-    (hPp : ∀ z, IsProjOnto (polar w) z (Pp z)) :
-    ∫ x, ‖Pp x‖ ^ 2 ∂stdGaussian (EuclideanSpace ℝ (Fin D)) ≤ D :=
-  thm1_3_delta_le_proved w Pp hPp
+/-- Theorem 1 Part 3: a polar projector exists and `δ(K̃°) = E‖P_{K̃°}(z)‖² ≤ D`. -/
+theorem thm1_3_delta_le {D : ℕ} {K : Type*} [Fintype K] (w : K → EuclideanSpace ℝ (Fin D)) :
+    (∃ Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D),
+      ∀ z, IsProjOnto (polar w) z (Pp z)) ∧
+    ∀ Pp : EuclideanSpace ℝ (Fin D) → EuclideanSpace ℝ (Fin D),
+      (∀ z, IsProjOnto (polar w) z (Pp z)) →
+      ∫ x, ‖Pp x‖ ^ 2 ∂stdGaussian (EuclideanSpace ℝ (Fin D)) ≤ D :=
+  ⟨One.polar_projector_exists w, fun Pp hPp => thm1_3_delta_le_proved w Pp hPp⟩
 
 /-! ## Theorem 2 -/
 
@@ -254,8 +259,8 @@ theorem thm3_1_lowerWall (Sig : Matrix ι ι ℝ) (hSig : Sig.PosDef) (y : ι �
       qform (subMat Sig Sγ) (subVec y Sγ) - ε ≤ chi2Prof Sig y pred A :=
   thm3_1_lowerWall_proved Sig hSig y pred Sγ Sw cγ dγ hγ Xgg X13 Xdd hw cgg hcgg hcoer
 
-/-- Theorem 3 Part 2: the Cholesky parameterization gives only an upper bound,
-`χ²_Chol(A) ≥ χ²_{3×3}(A)`. -/
+/-- Theorem 3 Part 2: the Cholesky-parameterized profile upper-bounds the 3×3 SDP infimum,
+`χ²_{3×3}(A) ≤ χ²_Chol(A)` (one-sided bound; makes no claim about strictness or reverse inequality). -/
 theorem thm3_2_chol (Sig : Matrix ι ι ℝ) (hSig : Sig.PosDef) (y : ι → ℝ)
     (pred : Blocks3 K →ₗ[ℝ] (ι → ℝ)) (A : ℝ) (hA : 0 < A) :
     chi2Prof Sig y pred A ≤ chi2Chol Sig y pred A :=
@@ -292,9 +297,10 @@ theorem thm4_1_kernel_psd {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [Is
     (blockKernel P X).PosSemidef ∧ ((blockKernel P X).map Complex.re).PosSemidef :=
   thm4_1_kernel_psd_proved P X hX
 
-/-- Theorem 4 Part 1, display (3.8): angular spectra `∫ W(k) 𝓜(k) W(k)ᵀ dμ(k)` built from
-positive semidefinite kernels `𝓜(k)` by positive linear congruence (on a finite radial grid,
-`μ = (2/π) k² dk`) are positive semidefinite. -/
+/-- Theorem 4 Part 1, display (3.8) positivity: for pointwise positive semidefinite kernels
+`𝓜(k)` and arbitrary weights `W(k)` and measure `μ` for which every entry of `W(k) 𝓜(k) W(k)ᵀ`
+is `μ`-integrable, the integrated positive linear congruence `∫ W(k) 𝓜(k) W(k)ᵀ dμ(k)` is positive
+semidefinite (matching the positivity structure of (3.8) on finite radial grids). -/
 theorem thm4_1_congruence {n B : Type*} [Fintype n] [Fintype B] (μ : Measure ℝ)
     (Mk : ℝ → Matrix n n ℝ) (W : ℝ → Matrix B n ℝ) (hM : ∀ k, (Mk k).PosSemidef)
     (hint : ∀ i j, Integrable (fun k => (W k * Mk k * (W k).transpose) i j) μ) :
@@ -309,8 +315,8 @@ theorem thm4_2a_nla (Pdd C₁ : ℝ) :
       ¬ (nlaBlock Pdd C₁).PosDef :=
   thm4_2a_nla_proved Pdd C₁
 
-/-- Theorem 4 Part 2(a): where `P^B_II > 0` and `det M > 0`, the pointwise equal-time block lies in
-the interior of `S²₊ × ℝ₊`. -/
+/-- Theorem 4 Part 2(a): a PSD `2 × 2` equal-time block `M` with `det M > 0` and `P^B_II > 0`
+admits an open neighborhood of positive definite symmetric blocks and positive B-mode values. -/
 theorem thm4_2a_interior (M : Matrix (Fin 2) (Fin 2) ℝ) (hM : M.PosSemidef) (hdet : 0 < M.det)
     (pB : ℝ) (hpB : 0 < pB) :
     ∃ ε : ℝ, 0 < ε ∧
@@ -359,8 +365,10 @@ theorem thm5_1_II_diag {B : ℕ} {edge : ℕ → ℝ} {n : ℕ → ℝ → ℝ} 
     (w : ℝ → ℝ) : ∫ χ, n a χ * n b χ * w χ = 0 :=
   thm5_1_II_diag_proved hb a b ha1 haB hb1 hbB hab w
 
-/-- Theorem 5 Part 1: on foreground bin `a` only `n_a` survives, and the kernels of the bins
-`b < a` vanish, so the `GI` contribution of bin `a` sits on the `B - a` pairs `(a, b)`, `b > a`. -/
+/-- Theorem 5 Part 1: on foreground bin `a`, every other bin's density `n_i` (`i ≠ a`) vanishes
+almost everywhere (sharing at most a boundary endpoint, so `∫_{bin a} n_i w = 0`), and for
+`edge B ≤ χmax` the kernels of the bins `b < a` vanish everywhere on `[edge (a - 1), edge a]`,
+leaving `B - a` cross-bin pairs `(a, b)` with `b > a`. -/
 theorem thm5_1_GI_upper {B : ℕ} {edge : ℕ → ℝ} {n : ℕ → ℝ → ℝ} (hb : DisjointBins B edge n)
     (F : ℝ → ℝ) (χmax : ℝ) (hmax : edge B ≤ χmax) (a : ℕ) (ha1 : 1 ≤ a) (haB : a ≤ B) :
     (∀ b, 1 ≤ b → b < a → ∀ χ ∈ Set.Icc (edge (a - 1)) (edge a), lensKer F χmax n b χ = 0) ∧

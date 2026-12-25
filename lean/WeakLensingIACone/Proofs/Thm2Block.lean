@@ -39,7 +39,8 @@ theorem support_signs {A g e d C : ℝ} (hA : 0 < A)
     linarith only [hi]
   nlinarith
 
-/-- The sharp feasible scalar dual constraint and a primal point realizing its support. -/
+/-- For `e ≤ 0` with `e = 0 → g = 0`, produces `t ≥ 0` with `g² ≤ 2 t (-e)` and a feasible point
+`(x, y, z = 0)` with `2(xg + ye + zd) = A t` (realizing the support when `d ≤ 0`, supplied by the caller). -/
 theorem support_attained {A g e d : ℝ} (hA : 0 < A)
     (he : e ≤ 0) (hz : e = 0 → g = 0) :
     ∃ t x y z : ℝ, 0 ≤ t ∧ g^2 ≤ 2*t*(-e) ∧ x^2 ≤ A*y ∧ 0 ≤ z ∧

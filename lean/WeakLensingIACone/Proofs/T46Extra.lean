@@ -18,7 +18,9 @@ namespace WeakLensingIACone
 * `thm3_1_separation_proved`: `nL · n` vanishes off the single point `s`, and the lensing
   integral from any `χ ≥ s` runs over points `> s` where `nL = 0`.
 * `thm5_1_GI_upper_proved`: monotonicity of the edges puts the kernel integrals of the bins
-  `b < a` and the other densities on bin `a` outside their supports.
+  `b < a` outside their supports everywhere on bin `a`, and puts the other densities outside their
+  supports on the open interior `(edge (a - 1), edge a)` (vanishing almost everywhere on bin `a`,
+  allowing endpoint contact).
 -/
 
 open MeasureTheory Matrix

@@ -1,0 +1,659 @@
+version: v0.4
+project:
+  name: Block-PSD Intrinsic-Alignment Semidefinite Programs and Tomographic Ranks for Weak Lensing
+  description: 'Lean 4 formalization of 62 mathematical declarations across Theorems 1–5 of "Cosmic
+    Clumpiness Range Narrows Without Guessing How Galaxies Behave" (third edition, v3), using only Lean''s
+    three standard axioms and no cited-theorem hypotheses, each under the mathematical hypotheses stated
+    in RegistryChallenge.lean. Borell–TIS Gaussian Lipschitz concentration for display (3.2) is proved
+    directly from Mathlib v4.35.0 via an Apache-2.0 Gaussian concentration module adapted from nitromannitol/Lattice-Probability
+    (Leonardo Bonanno). The compared theorems establish: (1) single- and multi-multipole real-space
+    pure-shear cones, Caratheodory decomposition, closed polyhedral inner approximation, matter-power
+    and bounded baryonic-suppression invariance including finite weighted J_0/J_4 Hankel sums over finitely
+    many multipoles, polar-ball Farkas–Moreau optimality (3.1), and Gaussian tail concentration (3.2);
+    (2) convexity, Slater feasibility, sublevel connectedness, attained minimum, exact strong duality
+    (3.4), unconstrained collapse, and conditional loss walls (3.5) for the 2x2 block-PSD profile; (3)
+    convexity, Slater feasibility, Schur minors (3.6a)–(3.6b), standalone strict radial-separation elimination
+    in Eq. (2.3) C_ggamma, epsilon–delta lower-wall limit (3.6c), Cholesky upper bound, explicit nonattainment
+    example, 3x3 weak-duality primal–dual attainment certificate, standalone CMB lensing n_kappa = 0
+    linearity with C_kk = A C_kk^fid, and 6x2pt Schur bounds (3.7a)–(3.7b); (4) finite-grid and continuous
+    Bochner–Fubini Eq. (3.8) triple-integral PSD including spherical-Bessel, spin-2 gradient, and TATT
+    helicity-0/1/2 transfer kernels, real-valued TATT symmetric traceless tensor on a finite radial
+    grid (no wavenumber k) with sky-plane spin-2 E/B Gram-kernel PSD, rank-1/rank-0 linear-NLA boundary
+    derived from C_1d = C_2 = 0, tidalTensor, and an orthonormal sky frame (e_1, e_2) with khat.e_2
+    = 0, 3x3 equal-time positive definiteness from det M_eq > 0 (open-neighborhood interiority proved
+    for 2x2 blocks), finite K-block continuum cone inclusion (RadialPSD and curvedSkySpec), and continuity,
+    measurability, nonnegativity (A_0 in I), and exact fixed-simple-null Monte Carlo calibration (3.9)
+    for 2x2 and 3x3 SDP statistics; and (5) unit-normalized disjoint-bin II diagonalization, upper-triangular
+    GI support, exact generic piecewise-constant (B - 1) and moment-integrable continuous-radial (2B
+    - 3) foreground-IA ranks (for B >= 2, edge B <= chi_max, positive continuous F on (0, infinity)),
+    and angular and real-space (H^T u = v) geometric-nulling dual-cone embeddings plus the non-injective
+    H obstruction. Deriving Eq. (3.8) from the random field, statistical parity, composing the standalone
+    bridges, the cited extended-Limber O((l + 1/2)^(-2)) asymptotic expansion (LoVerde & Afshordi 2008;
+    Kilbinger et al. 2017), post-theorem remarks (including the one-slice finer-grid and free-matter
+    remarks), empirical survey analyses in Sections 4–7, and Section 8 open questions / §8.3 inequality
+    remain outside the formalization.'
+  authors:
+  - Dave Goel
+  license: Apache-2.0
+  responsible_maintainers:
+  - Dave Goel
+classification:
+  arxiv:
+  - astro-ph.CO
+  - math.OC
+  - math.ST
+  - math.PR
+  msc2020:
+  - 85A40
+  - 90C22
+  - 62P35
+  - 60G60
+sources:
+- title: Cosmic Clumpiness Range Narrows Without Guessing How Galaxies Behave
+  authors:
+  - Dave Goel
+  id: 10.5281/zenodo.25325012
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25325012
+  relationship: formalizes
+  note: The proof source is the third edition (v3), DOI 10.5281/zenodo.25551207 (concept DOI 10.5281/zenodo.25325012).
+    Sections 2–3 state and prove Theorems 1–5; 62 distinct mapped declarations across Theorems 1–5 are
+    compared directly in RegistryChallenge.lean. Deriving Eq. (3.8) from the random field, statistical
+    parity, composing the standalone bridges, the cited extended-Limber O((l + 1/2)^(-2)) asymptotic
+    expansion in Theorem 4 Part 1, post-theorem remarks, empirical Sections 4–7, and Section 8 open
+    questions / §8.3 inequality remain outside the formalization.
+- title: The Brunn-Minkowski inequality in Gauss space
+  authors:
+  - Christer Borell
+  id: 10.1007/BF01425510
+  type: paper
+  location: https://doi.org/10.1007/BF01425510
+  relationship: other
+  note: Inventiones Mathematicae 30 (1975), 207–216. Gaussian concentration for 1-Lipschitz functions
+    is proved directly from Mathlib in WeakLensingIACone/Proofs/GaussianConcentration/ and applied to
+    WeakLensingIACone.thm1_3_borellTIS (display (3.2)).
+- title: Norms of Gaussian sample functions
+  authors:
+  - B. S. Tsirelson
+  - I. A. Ibragimov
+  - V. N. Sudakov
+  id: 10.1007/BFb0077482
+  type: paper
+  location: https://doi.org/10.1007/BFb0077482
+  relationship: other
+  note: Lecture Notes in Mathematics 550 (1976), 20–41, Springer. Gaussian concentration for 1-Lipschitz
+    functions is proved directly from Mathlib and applied to WeakLensingIACone.thm1_3_borellTIS (display
+    (3.2)).
+- title: Matrix Concentration Inequalities and Free Probability
+  authors:
+  - Afonso S. Bandeira
+  - March T. Boedihardjo
+  - Ramon van Handel
+  id: https://arxiv.org/abs/2108.06312
+  type: paper
+  location: https://arxiv.org/abs/2108.06312
+  relationship: other
+  note: Lemma 4.13, p. 29 (arXiv:2108.06312). Matches the one-sided mean-centered Gaussian Lipschitz
+    concentration inequality proved directly from Mathlib and used in WeakLensingIACone.thm1_3_borellTIS
+    (display (3.2)).
+- title: The removal of shear-ellipticity correlations from the cosmic shear signal via nulling techniques
+  authors:
+  - Benjamin Joachimi
+  - Peter Schneider
+  id: 10.1051/0004-6361:200809971
+  type: paper
+  location: https://doi.org/10.1051/0004-6361:200809971
+  relationship: background
+  note: Astronomy & Astrophysics 488 (2008), 829–843. Introduces geometric intrinsic-alignment nulling
+    whose dual-cone embedding for the matching angular design is formalized in WeakLensingIACone.thm5_dual.
+- title: Beyond linear galaxy alignments
+  authors:
+  - Jonathan A. Blazek
+  - Niall MacCrann
+  - M. A. Troxel
+  - Xiao Fang
+  id: 10.1103/PhysRevD.100.103506
+  type: paper
+  location: https://doi.org/10.1103/PhysRevD.100.103506
+  relationship: background
+  note: Physical Review D 100 (2019), 103506. Introduces the TATT intrinsic-alignment model whose square-integrable
+    covariance kernel positivity is covered by WeakLensingIACone.thm4_1_kernel_psd.
+- title: 'Dark energy constraints from cosmic shear power spectra: impact of intrinsic alignments on
+    photometric redshift requirements'
+  authors:
+  - Sarah Bridle
+  - Lindsay King
+  id: 10.1088/1367-2630/9/12/444
+  type: paper
+  location: https://doi.org/10.1088/1367-2630/9/12/444
+  relationship: background
+  note: New Journal of Physics 9 (2007), 444. Introduces the nonlinear alignment (NLA) model whose equal-time
+    boundary properties are formalized in WeakLensingIACone.thm4_2a_nla.
+- title: Extended Limber approximation
+  authors:
+  - Marilena LoVerde
+  - Niayesh Afshordi
+  id: 10.1103/PhysRevD.78.123506
+  type: paper
+  location: https://doi.org/10.1103/PhysRevD.78.123506
+  relationship: background
+  note: Physical Review D 78 (2008), 123506. Background reference for the unformalized extended-Limber
+    O((l + 1/2)^(-2)) asymptotic rate discussed in Theorem 4 Part 1.
+- title: Precision calculations of the cosmic shear power spectrum projection
+  authors:
+  - Martin Kilbinger
+  - Catherine Heymans
+  - Marika Asgari
+  - Shahab Joudaki
+  - Peter Schneider
+  - Patrick Simon
+  - Ludovic Van Waerbeke
+  - Joachim Harnois-Déraps
+  - Hendrik Hildebrandt
+  - Fabian Köhlinger
+  - Konrad Kuijken
+  - Massimo Viola
+  id: 10.1093/mnras/stx2082
+  type: paper
+  location: https://doi.org/10.1093/mnras/stx2082
+  relationship: background
+  note: Monthly Notices of the Royal Astronomical Society 472 (2017), 2126–2141. Reference for the curved-sky
+    spin-2 transfer kernel formalized in spin2GradKernel and WeakLensingIACone.thm4_1_curved_sky_kernels,
+    and for the unformalized extended-Limber O((l + 1/2)^(-2)) asymptotic expansion noted in Theorem
+    4 Part 1.
+related_formalizations:
+- id: https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/tree/v2.01
+  relationship: builds-on
+  note: Extends the v2.01 47-declaration proof library by proving Borell–TIS Gaussian concentration
+    directly from Mathlib (removing the external BorellTIS hypothesis from thm1_3_borellTIS) and adding
+    15 continuum, physical-kernel, non-attainment, primal–dual, CMB n_kappa = 0, TATT, Gaussian-SDP
+    calibration, generic-rank, and real-space nulling declarations for a total of 62 declarations.
+- id: https://github.com/nitromannitol/Lattice-Probability
+  relationship: uses
+  note: Apache-2.0 Gaussian Lipschitz concentration modules (GaussSteinIBP, GaussProductRotation, GaussSmoothBdd,
+    GaussSmoothMGF, GaussMollify, GaussLipConcentration; adapted from Leonardo Bonanno, leobon12/lean-formalizations)
+    vendored under WeakLensingIACone/Proofs/GaussianConcentration/ to prove Borell–TIS from Mathlib.
+status:
+  scope: All 62 distinct declarations in comparator.json are compared directly across Theorems 1–5 and
+    proved from Mathlib v4.35.0 using only Lean's three standard axioms and no cited-theorem hypotheses.
+    The proof library and RegistrySolution.lean contain zero proof openings. RegistryChallenge.lean
+    imports only Mathlib, contains 62 intentional proof openings (one per compared theorem), and spans
+    979 lines and 71366 bytes (within the 1,000-line and 100 KiB source limits). Deriving Eq. (3.8)
+    from the random field, statistical parity, composing the standalone bridges, the cited extended-Limber
+    O((l + 1/2)^(-2)) asymptotic expansion, post-theorem remarks, empirical survey analyses in Sections
+    4–7, and Section 8 open questions / §8.3 inequality remain outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude
+    - Gemini
+    - ChatGPT
+    framework: n/a
+    tool_setup: 'Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files.'
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: local workstation
+    prompting_notes: n/a
+  spend_usd: subscription-based
+  notes: Independent verification and statement reading were performed separately from proof authoring.
+fidelity:
+  divergences: 'All 62 compared declarations are proved from Mathlib using only Lean''s three standard
+    axioms and no cited-theorem hypotheses, each under the mathematical hypotheses in RegistryChallenge.lean.
+    Conventions: 1-indexed 3x3 entries m_ij ((1,2,3) = (delta,I,g)) correspond to 0-indexed M (i-1)
+    (j-1); chi^2_2x2 and qform carry no 1/2 factor (so dualObj2 and dualObj3 carry factors of 2); Z_Farkas
+    is the unsquared Euclidean norm over the negative polar cone; blockKernel and contCrossPower are
+    unnormalized L^2(P) Gram integrals against any finite measure P; curvedSkySpec is (2/pi) int_0^inf
+    k^2 dk iint_{R^2} W M W^T; p_cal uses (1 + #{1 <= m <= N : T_m >= T_0}) / (1 + N); Delta chi^2(A_0;
+    y) = chi^2(A_0; y) - inf_{A in I} chi^2(A; y); DisjointBins requires edge_0 > 0 and unit normalization
+    int n_i = 1. Key scope qualifications: in Theorem 1, thm1_1_cone, thm1_1_caratheodory, thm1_1_inner_multi,
+    and thm1_2_invariance_obs do not require a <= c (degenerating to {0} when a > c), and measurability/integrability
+    hypotheses make the continuum integrals well-defined; in Theorem 2, V is any complete real inner
+    product space, sublevels may be empty, c_CS may depend on c_0, A_0, eta, and the design (c_inf on
+    A_0, eta, and the design), and (H_pt) is not certified for empirical surveys; in Theorem 3, profiles
+    are infima (non-attainment proved in thm3_2_nonattainment), thm3_1_lowerWall takes global clustering
+    coercivity and the linear row forms h_gamma, h_w as hypotheses (standalone separation bridge thm3_1_separation_ggamma
+    is not composed into thm3_1_lowerWall, and C^gg is not defined), thm3_3a and thm3_3b take h_kappa
+    as a hypothesis (standalone bridge thm3_3_cmb_linear is not composed into them), and thm3_2_primal_dual_cert
+    proves weak duality and attainment certification without claiming universal dual attainment; in
+    Theorem 4, deriving Eq. (3.8) from the random field, statistical parity, and the cited extended-Limber
+    O((l + 1/2)^(-2)) asymptotic expansion (LoVerde & Afshordi 2008; Kilbinger et al. 2017) remain outside
+    Lean, thm4_1_continuous_eq38 and thm4_1_curved_sky_kernels require Fubini and k-integrability (plus
+    pointwise L^2(P) for RadialPSD), thm4_2a_tatt_continuum models real-valued fields at finitely many
+    radial grid points (no wavenumber k) with concrete sky-plane spin-2 projections skyProjE/skyProjB
+    and derives gamma_E = (C_1 (khat.e_1)^2/2) delta_m, gamma_B = 0, det = 0, P_II^B = 0, and rank 1/0
+    directly from C_1d = C_2 = 0, tidalTensor, and an orthonormal sky frame (e_1, e_2) with khat.e_2
+    = 0, while proving det M_eq > 0 -> M_eq.PosDef (open-neighborhood interiority is proved only for
+    2x2 blocks in thm4_2a_interior), and thm4_3_gaussian_sdp_calibration holds for arbitrary measurable
+    i.i.d. draws y_0 + L z^(m) (nonnegativity for A_0 in I); in Theorem 5, thm5_2a_generic and thm5_2b_exact_from_bins
+    require positive continuous F on (0, infinity), DisjointBins, edge B <= chi_max, and B >= 2, and
+    thm5_dual and thm5_dual_realspace take h_GI, h_II, h_IIB as hypotheses (thm5_2b_rank is not composed
+    into h_GI). The shear spectra C_l^E, C_l^B of (2.3) and deriving w_GG, w_GI, w_II, w_II^B and pred
+    from (2.3) (plus w* = L^(-T) u*), the unnumbered one-slice finer-grid remark, free-matter remark,
+    empirical survey analyses in Sections 4–7, and Section 8 open questions / §8.3 inequality remain
+    outside the formalization.'
+review:
+  status: agent-reviewed
+  reviewers:
+  - Claude
+  notes: Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator
+    checked the proofs.
+alignment:
+  namespace: WeakLensingIACone
+  statements:
+  - source: Theorem 1 Part 1 (continuum pure-shear cone, v3 lines 128–134)
+    lean: WeakLensingIACone.thm1_1_cone
+    module: RegistryChallenge
+    status: proved
+    note: For continuous nonzero q on [a, c], KGG q a c (finite measures carried by [a, c]) is a closed,
+      pointed convex cone of PSD matrices.
+  - source: Theorem 1 Part 1 (Caratheodory decomposition, v3 lines 128–134)
+    lean: WeakLensingIACone.thm1_1_caratheodory
+    module: RegistryChallenge
+    status: proved
+    note: For continuous nowhere-zero q on [a, c], every element of KGG q a c is a nonnegative combination
+      of at most choose(B + 1, 2) rank-one rays q(chi_r) q(chi_r)^T with chi_r in [a, c].
+  - source: Theorem 1 Part 1 (closedness of finite cone, v3 lines 128–134)
+    lean: WeakLensingIACone.thm1_1_finCone_closed
+    module: RegistryChallenge
+    status: proved
+    note: 'Closedness of finCone w = {sum_b a_b w_b : a >= 0} for any finite family of Euclidean columns
+      w.'
+  - source: Theorem 1 Part 1 (inner approximation, v3 lines 128–134)
+    lean: WeakLensingIACone.thm1_1_inner
+    module: RegistryChallenge
+    status: proved
+    note: For continuous q and block matrices Cb b in KGG q a c, finCone of whitened images lies in
+      the whitened observation image of KGG q a c.
+  - source: Theorem 1 Part 2 (matter-power invariance, v3 line 136)
+    lean: WeakLensingIACone.thm1_2_invariance
+    module: RegistryChallenge
+    status: proved
+    note: For a > 0, continuous q on [a, c], and measurable nonnegative integrable P supported on [a,
+      c], the matrix integral of q_i q_j P / chi^2 lies in KGG q a c.
+  - source: Theorem 1 Part 3 (display (3.1) first equality, v3 lines 138–139)
+    lean: WeakLensingIACone.thm1_3_farkas
+    module: RegistryChallenge
+    status: proved
+    note: 'Proves Z_Farkas := inf_{a >= 0} ||w_obs - sum_b a_b w_b||_2 equals max {<u, w_obs> : <u,
+      w_b> <= 0 for all b, ||u||_2 <= 1} for every finite whitened design w and datum w_obs.'
+  - source: Theorem 1 Part 3 (minimizer and witness attainment, v3 lines 138–140)
+    lean: WeakLensingIACone.thm1_3_attained
+    module: RegistryChallenge
+    status: proved
+    note: A nonnegative minimizer a* exists, and every optimum yields the normalized residual witness
+      r*/||r*|| when r* != 0 or 0 when r* = 0.
+  - source: Theorem 1 Part 3 (display (3.1) second equality, v3 lines 139–140)
+    lean: WeakLensingIACone.thm1_3_sigma
+    module: RegistryChallenge
+    status: proved
+    note: For invertible L and arbitrary X and y, Zfarkas of whitened data equals the greatest pairing
+      <v, y> subject to <v, X b> <= 0 and <v, (L L^T) v> <= 1.
+  - source: Theorem 1 Part 3 (display (3.2) Gaussian concentration, v3 lines 140–142, 149)
+    lean: WeakLensingIACone.thm1_3_borellTIS
+    module: RegistryChallenge
+    status: proved
+    note: For a_0 >= 0 and t > 0, proves existence of a nearest polar projector Pp onto polar w and
+      proves P(Z_Farkas(W a_0 + z) >= sqrt(delta) + t) <= exp(-t^2/2) for every such Pp under standard
+      Gaussian z directly from Mathlib via WeakLensingIACone/Proofs/GaussianConcentration/.
+  - source: Theorem 1 Part 3 (statistical dimension bound, v3 line 142)
+    lean: WeakLensingIACone.thm1_3_delta_le
+    module: RegistryChallenge
+    status: proved
+    note: Proves existence of a nearest polar projector Pp onto polar w and proves E ||Pp z||^2 <= D
+      for every such Pp under standard Gaussian z.
+  - source: Theorem 2 (2x2 block PSD characterization, v3 lines 155, 171)
+    lean: WeakLensingIACone.thm2_block_psd_iff
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, block2 A beta gamma is PosSemidef iff beta^2 <= A * gamma.
+  - source: Theorem 2 Part 1 (convexity of 2x2 profile, v3 lines 155–165)
+    lean: WeakLensingIACone.thm2_1_convex
+    module: RegistryChallenge
+    status: proved
+    note: In any complete real inner product space V, A -> chi2_2x2 ... A is convex on (0, infinity).
+  - source: Theorem 2 Part 1 (Slater feasibility, v3 line 165)
+    lean: WeakLensingIACone.thm2_1_slater
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, strictly positive definite 2x2 blocks and positive B-mode coefficients exist.
+  - source: Theorem 2 Part 1 (sublevel connectedness, v3 line 165)
+    lean: WeakLensingIACone.thm2_1_sublevel
+    module: RegistryChallenge
+    status: proved
+    note: 'Every sublevel set {A > 0 : chi2_2x2 ... A <= c} is order-connected (an interval, possibly
+      empty).'
+  - source: Theorem 2 (attainment of 2x2 minimum, v3 line 155)
+    lean: WeakLensingIACone.thm2_min_attained
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, feasible coefficients attain the infimum chi2_2x2 in (3.3).
+  - source: Theorem 2 Part 2 (weak duality, v3 lines 167–169)
+    lean: WeakLensingIACone.thm2_2_weak
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, every dual-feasible pair (lam, t) of (3.4) bounds chi2_2x2(A) from below (affine
+      in A).
+  - source: Theorem 2 Part 2 (strong duality (3.4), v3 lines 167–168)
+    lean: WeakLensingIACone.thm2_2_strong
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, chi2_2x2(A) is the greatest feasible dual value in (3.4) (zero gap and attained
+      dual maximum).
+  - source: Theorem 2 Part 3(a) (unconstrained collapse, v3 line 171)
+    lean: WeakLensingIACone.thm2_3a
+    module: RegistryChallenge
+    status: proved
+    note: For A_0 > 0 and noiseless data A_0 * w_GG with w_GG in span(range w_GI), dropping PSD gives
+      chi^2_noPSD = 0 for all A > 0.
+  - source: Theorem 2 Part 3(b) (pointedness coercivity constant kappa_1, v3 lines 171–193)
+    lean: WeakLensingIACone.thm2_3b_kappa
+    module: RegistryChallenge
+    status: proved
+    note: 'Conditional on IsPerpProj wGI P and Hpt wGI wII wIIB P: exists kappa_1 > 0 controlling active
+      nonnegative auto-block mass.'
+  - source: Theorem 2 Part 3(b) (local quartic and global quadratic walls (3.5), v3 lines 193–195)
+    lean: WeakLensingIACone.thm2_3b_walls
+    module: RegistryChallenge
+    status: proved
+    note: 'Conditional on IsPerpProj wGI P, Hpt wGI wII wIIB P, A_0 > 0, noiseless data A_0 w_GG, and
+      w_GG = -W_GI eta != 0 in complete V: proves local quartic (A > 0, |A - A_0| <= c_0 A; c_CS may
+      depend on c_0, A_0, eta, and design) and global quadratic (A >= 2 A_0; c_inf may depend on A_0,
+      eta, and design) loss walls (3.5).'
+  - source: Theorem 3 Part 1 (convexity of 3x3 profile, v3 lines 219–226)
+    lean: WeakLensingIACone.thm3_1_convex
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef and any linear map pred, the infimum profile chi2Prof is convex on (0, infinity).
+  - source: Theorem 3 Part 1 (Slater feasibility, v3 line 226)
+    lean: WeakLensingIACone.thm3_1_slater
+    module: RegistryChallenge
+    status: proved
+    note: For A > 0, strictly positive definite 3x3 blocks with (0,0) entry A and positive B-mode coefficients
+      exist.
+  - source: Theorem 3 Part 1 (Cauchy–Schwarz minors and Schur bound (3.6a)–(3.6b), v3 lines 226–228)
+    lean: WeakLensingIACone.thm3_1_minors
+    module: RegistryChallenge
+    status: proved
+    note: Every PSD 3x3 block with M 0 0 = A > 0 satisfies both Cauchy–Schwarz minors and the coupled
+      Schur constraint.
+  - source: Theorem 3 Part 1 (strict radial separation, v3 lines 229, 264)
+    lean: WeakLensingIACone.thm3_1_separation
+    module: RegistryChallenge
+    status: proved
+    note: With s <= chi_max, opposite support across s makes nL * n vanish almost everywhere and lensKer
+      * n vanish everywhere.
+  - source: Theorem 3 Part 1 (asymptotic lower wall (3.6c), v3 lines 229–231, 262–264)
+    lean: WeakLensingIACone.thm3_1_lowerWall
+    module: RegistryChallenge
+    status: proved
+    note: Conditional on Sig.PosDef, global clustering coercivity, and the assumed linear gamma_t and
+      clustering row forms (h_gamma is not derived here from separation); proves liminf_{A->0+} chi2Prof(A)
+      >= y_gt^T Sigma_gt^-1 y_gt in epsilon-delta form.
+  - source: Theorem 3 Part 2 (Cholesky upper bound, v3 line 233)
+    lean: WeakLensingIACone.thm3_2_chol
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef and A > 0, chi2Prof <= chi2Chol (one-sided upper bound on infima; no attainment
+      or strictness claim).
+  - source: Theorem 3 Part 3(a) (CMB-lensing bound (3.7a), v3 lines 235–244)
+    lean: WeakLensingIACone.thm3_3a
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef and A > 0, assuming feasible predictions on S_kappa equal A * y_fid (h_kappa),
+      the marginal quadratic form on S_kappa bounds chi2Prof(A) from below.
+  - source: Theorem 3 Part 3(b) (additive CMB-lensing bound (3.7b), v3 lines 252–253, 266)
+    lean: WeakLensingIACone.thm3_3b
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef, A > 0, h_kappa on S_kappa, disjoint S3 and S_kappa, and zero cross-covariance
+      between S3 and S_kappa, proves chi2Prof(S3) + marginal quadratic form(S_kappa) <= chi2Prof(A)
+      for the infimum profiles.
+  - source: Theorem 4 Part 1 & Part 2(a) (finite-grid block-kernel PSD and TATT inclusion, v3 lines
+      282, 294)
+    lean: WeakLensingIACone.thm4_1_kernel_psd
+    module: RegistryChallenge
+    status: proved
+    note: For any finite measure P and square-integrable complex random vectors on a finite radial grid,
+      blockKernel P X and its real part are PSD (covering square-integrable TATT fields).
+  - source: Theorem 4 Part 1 (integrated congruence positivity (3.8), v3 lines 282–284)
+    lean: WeakLensingIACone.thm4_1_congruence
+    module: RegistryChallenge
+    status: proved
+    note: For pointwise PSD finite matrices Mk and weights W with every entry of W Mk W^T mu-integrable,
+      the integrated congruence int W Mk W^T dmu is PSD (the continuous triple integral and physical
+      transfers are in thm4_1_continuous_eq38 and thm4_1_curved_sky_kernels).
+  - source: Theorem 4 Part 2(a) (linear-NLA boundary, v3 line 294)
+    lean: WeakLensingIACone.thm4_2a_nla
+    module: RegistryChallenge
+    status: proved
+    note: Proves det(nlaBlock Pdd C1) = 0, not PosDef, and PSD when Pdd >= 0 (exact rank 1/0 values
+      are stated and proved in thm4_2a_tatt_continuum, not here).
+  - source: Theorem 4 Part 2(a) (equal-time interiority, v3 line 294)
+    lean: WeakLensingIACone.thm4_2a_interior
+    module: RegistryChallenge
+    status: proved
+    note: A PSD 2x2 block with det M > 0 and pB > 0 has a positive open neighborhood of positive definite
+      symmetric blocks and positive B-mode values.
+  - source: Theorem 4 Part 2(a) (coherent time slices, v3 line 294)
+    lean: WeakLensingIACone.thm4_2a_coherent
+    module: RegistryChallenge
+    status: proved
+    note: Unconditional existence theorem on concrete real 2x2 matrices (no extra hypotheses beyond
+      standard Mathlib real matrix definitions). Constructs a positive definite 2x2 block M whose coherent
+      2x2 block repetition fromBlocks M M M M is PSD but not positive definite.
+  - source: Theorem 4 Part 2(b) (piecewise-constant pointwise PSD, v3 line 302)
+    lean: WeakLensingIACone.thm4_2b_blocks
+    module: RegistryChallenge
+    status: proved
+    note: Any cell assignment from a family of PSD 2x2 blocks and nonnegative B-mode values yields PSD
+      blocks and nonnegative B-modes at every point.
+  - source: Theorem 4 Part 2(b) (piecewise-constant unequal-time kernel PSD, v3 lines 302, 315)
+    lean: WeakLensingIACone.thm4_2b_kernel
+    module: RegistryChallenge
+    status: proved
+    note: On every finite radial grid, copying each PSD block within its cell and setting cross-cell
+      blocks to zero yields a PSD unequal-time block kernel.
+  - source: Theorem 4 Part 3 (exact simple-null calibration (3.9), v3 lines 306–308)
+    lean: WeakLensingIACone.thm4_3_calibration
+    module: RegistryChallenge
+    status: proved
+    note: For measurable i.i.d. statistics (observed and N Monte Carlo draws) under a probability measure
+      P, P(pcal <= alpha) <= ofReal alpha (conservative control with ties at a fixed simple null).
+  - source: Theorem 5 Part 1 (off-diagonal II vanishing, v3 lines 322–328)
+    lean: WeakLensingIACone.thm5_1_II_diag
+    module: RegistryChallenge
+    status: proved
+    note: For disjoint bins and distinct a != b, the integral of n a * n b * w vanishes for every radial
+      weight w.
+  - source: Theorem 5 Part 1 (upper-triangular GI support, v3 line 328)
+    lean: WeakLensingIACone.thm5_1_GI_upper
+    module: RegistryChallenge
+    status: proved
+    note: Under unit-normalized DisjointBins (edge_0 > 0) and edge B <= chi_max, earlier kernels (b
+      < a) vanish everywhere on bin a, the integral over bin a of n_i times any weight vanishes for
+      i != a, and {a+1, ..., B} has B - a elements (no GI matrix is defined in this theorem).
+  - source: Theorem 5 Part 2(b) (flat-FLRW kernel factorization (3.10b), v3 lines 348–349)
+    lean: WeakLensingIACone.thm5_2b_kernel
+    module: RegistryChallenge
+    status: proved
+    note: Under unit-normalized DisjointBins (edge_0 > 0), edge B <= chi_max, 1 <= a < b <= B, and arbitrary
+      F, on bin a the lensing kernel equals F(chi) * (1 - chi * invMean b).
+  - source: Theorem 5 Part 2(b) (radial moment identity, v3 lines 348–350, 363–364)
+    lean: WeakLensingIACone.thm5_2b_moments
+    module: RegistryChallenge
+    status: proved
+    note: Under unit-normalized DisjointBins (edge_0 > 0), edge B <= chi_max, 1 <= a < b <= B, and interval-integrable
+      weighted 0th and 1st moments, gi = moment 0 - moment 1 * invMean b.
+  - source: Theorem 5 Part 2 (pair and excess counts, v3 lines 339, 351)
+    lean: WeakLensingIACone.thm5_2_counts
+    module: RegistryChallenge
+    status: proved
+    note: Proves card (Pairs B) = choose(B, 2), (B choose 2) - (B - 1) = (B - 1 choose 2), (B choose
+      2) - (2B - 3) = (B - 2 choose 2) for B >= 2 (natural-number subtraction), positivity thresholds
+      (B >= 3 and B >= 4), and choose(10 - 2, 2) = 28.
+  - source: Theorem 5 Part 2(a) (piecewise-constant rank (3.10a), v3 lines 338–340)
+    lean: WeakLensingIACone.thm5_2a_rank
+    module: RegistryChallenge
+    status: proved
+    note: Constant spectra scale each foreground row direction; rank <= B - 1 and codimension >= choose(B
+      - 1, 2) (natural-number subtraction, B - 1 = 0 at B = 0), with equality assuming every bin direction
+      is nonzero (discharged in thm5_2a_generic).
+  - source: Theorem 5 Part 2(b) (continuous-radial rank (3.10c), v3 lines 348–351)
+    lean: WeakLensingIACone.thm5_2b_rank
+    module: RegistryChallenge
+    status: proved
+    note: For B >= 2, unit-normalized DisjointBins (edge_0 > 0), and edge B <= chi_max, proves membership
+      in giSpan (for spectra with interval-integrable weighted moments), row dimension <= min(2, B -
+      a), total rank <= 2B - 3, and codimension >= choose(B - 2, 2).
+  - source: Theorem 5 Part 2(b) (strict decrease of inverse-distance means, v3 line 352)
+    lean: WeakLensingIACone.thm5_2b_mu_strict
+    module: RegistryChallenge
+    status: proved
+    note: Ordered normalized disjoint bins satisfy invMean (b + 1) < invMean b for 1 <= b < B and 0
+      < invMean B when 1 <= B.
+  - source: Theorem 5 Part 2(b) (exact dimension of giSpan, v3 lines 352, 365)
+    lean: WeakLensingIACone.thm5_2b_exact
+    module: RegistryChallenge
+    status: proved
+    note: For B >= 2 and strictly decreasing mu_2 > ... > mu_B, finrank(giSpan) = 2B - 3 and orthogonal
+      complement finrank = choose(B - 2, 2).
+  - source: Theorem 5 Part 2(b) (exact rank realization, v3 lines 352, 365)
+    lean: WeakLensingIACone.thm5_2b_generic
+    module: RegistryChallenge
+    status: proved
+    note: For positive continuous F on (0, infinity), DisjointBins, edge B <= chi_max, and B >= 2, the
+      row-indexed foreground GI vectors from P = 1 and P(chi) = chi across every foreground bin a =
+      1, ..., B - 1 span all of giSpan.
+  - source: Theorem 5 (dual-cone embedding of geometric nulling, v3 lines 357, 365)
+    lean: WeakLensingIACone.thm5_dual
+    module: RegistryChallenge
+    status: proved
+    note: For invertible L, auto-supported x_II and x_IIB columns (assumed vanishing on cross pairs),
+      x_GI columns whose cross parts lie in U, and cross-supported v orthogonal to U, (c * L^T v, 0)
+      is dual-feasible in (3.4) with all three column pairings vanishing (the real-space lift H^T u
+      = v is thm5_dual_realspace).
+  - source: Theorem 1 Part 1 (multi-multipole real-space cone and inner approximation, v3 lines 128–134)
+    lean: WeakLensingIACone.thm1_1_inner_multi
+    module: RegistryChallenge
+    status: proved
+    note: For a > 0 and continuous q on [a, c], proves KGGobs is a convex cone containing 0; for measurable
+      nonnegative integrable block spectra carried by [a, c] and linear obs, Linv, proves finCone of
+      whitened images is closed and contained in Linv '' KGGobs.
+  - source: Theorem 1 Part 2 (multi-multipole matter-power and baryonic-suppression invariance, v3 line
+      136)
+    lean: WeakLensingIACone.thm1_2_invariance_obs
+    module: RegistryChallenge
+    status: proved
+    note: For finitely many multipoles, a > 0, continuous q on [a, c], measurable nonnegative integrable
+      Pdd carried by [a, c], and bounded measurable 0 <= S <= M, proves pure-shear and baryonic-suppression
+      spectra lie in KGGobs for arbitrary linear obs and for J_0/J_4 Hankel transforms.
+  - source: Theorem 3 Part 1 (Eq. (2.3) separation bridge for C_ggamma, v3 lines 229, 264)
+    lean: WeakLensingIACone.thm3_1_separation_ggamma
+    module: RegistryChallenge
+    status: proved
+    note: Under strict radial separation (s <= chi_max, n_L = 0 above s, n_S = 0 below s) for arbitrary
+      alpha, eliminates gI and magnification-GI from C_ggamma and, for interval-integrable K-block weights
+      wb on [0, chi_max], derives the 1-indexed (m_13, m_11) linear form.
+  - source: Theorem 3 Part 2 (explicit non-attainment example, v3 line 233)
+    lean: WeakLensingIACone.thm3_2_nonattainment
+    module: RegistryChallenge
+    status: proved
+    note: Proves the explicit A = 1, target (0, 1) on 1-indexed (m_33, m_23) = 0-indexed (M 2 2, M 1
+      2) sequence has loss 1/n^2, infimum 0, and no feasible minimizer.
+  - source: Theorem 3 Part 2 (3x3 SDP weak duality and primal–dual attainment certificate, v3 line 233)
+    lean: WeakLensingIACone.thm3_2_primal_dual_cert
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef and A > 0, proves dualObj3 = 2 lam^T y - lam^T Sig lam - A sum_b t_b <= chi2Prof
+      for every DualFeasible3 triple and equality at a Feasible3 point certifies global attainment.
+  - source: Theorem 3 Part 3 (CMB lensing n_kappa = 0 linearity in Blocks3 K, v3 lines 107, 235)
+    lean: WeakLensingIACone.thm3_3_cmb_linear
+    module: RegistryChallenge
+    status: proved
+    note: Under interval-integrability of the five weighted CMB kernels on [0, chi_max], constructs
+      linear predCMB on Blocks3 K for (C_kk, C_kgamma, C_kg) with C_kk = A C_kk^fid on Feasible3 A M
+      g (zero new PSD dimensions).
+  - source: Theorem 4 Part 1 (continuous Bochner–Fubini Eq. (3.8) PSD and RadialPSD, v3 lines 282–284)
+    lean: WeakLensingIACone.thm4_1_continuous_eq38
+    module: RegistryChallenge
+    status: proved
+    note: For finite measure P, under Fubini product integrability and k-integrability on (0, infinity),
+      proves curvedSkySpec W (contCrossPower P X) = (2/pi) int_0^inf k^2 dk iint_{R^2} W M W^T is PSD,
+      plus RadialPSD on every finite positive radial grid under pointwise L^2(P).
+  - source: Theorem 4 Part 1 (physical spherical-Bessel, spin-2, and TATT helicity transfer kernels,
+      v3 lines 282–284)
+    lean: WeakLensingIACone.thm4_1_curved_sky_kernels
+    module: RegistryChallenge
+    status: proved
+    note: For finite measure P and every l >= 2, under Fubini product integrability and k-integrability
+      on (0, infinity), specializes continuous Eq. (3.8) PSD to curvedSkyTransfer combining spin2GradKernel,
+      tattHelicityKernel (h = 0, 1, 2), and sphericalBessel.
+  - source: Theorem 4 Part 2(a) (continuum TATT tensor, cone inclusion, NLA boundary, interiority, v3
+      line 294)
+    lean: WeakLensingIACone.thm4_2a_tatt_continuum
+    module: RegistryChallenge
+    status: proved
+    note: For real-valued fields delta, delta_m, delta_g, s at finitely many radial grid points (no
+      wavenumber k) and finite measure P, proves tattTensor symmetry/tracelessness, unnormalized L^2(P)
+      PSD Gram kernels for skyProjE/skyProjB on square-integrable fields, derives gamma_E = (C_1 (khat.e_1)^2/2)
+      delta_m, gamma_B = 0, det = 0, P_II^B = 0, and rank 1 (int |delta_m|^2 dP > 0) / 0 (= 0) from
+      C_1d = C_2 = 0, tidalTensor, and an orthonormal sky frame (e_1, e_2) with khat.e_2 = 0, and proves
+      det M_eq > 0 -> M_eq.PosDef.
+  - source: Theorem 4 Part 2(b) (finite K-block continuum cone inclusion, v3 lines 302, 315)
+    lean: WeakLensingIACone.thm4_2b_continuum_kblock
+    module: RegistryChallenge
+    status: proved
+    note: For finite K, PSD m x m blocks blk c (different cells uncorrelated), radial cell-wise integrability
+      of W for k > 0, and k-integrability on (0, infinity), proves RadialPSD of the assigned block kernel
+      and PSD of curvedSkySpec.
+  - source: Theorem 4 Part 3 (Gaussian-SDP continuity, measurability, nonnegativity, calibration (3.9),
+      v3 lines 306–308)
+    lean: WeakLensingIACone.thm4_3_gaussian_sdp_calibration
+    module: RegistryChallenge
+    status: proved
+    note: For Sig.PosDef, A_0 > 0, nonempty I subset (0, infinity), and measurable i.i.d. z^(m) under
+      probability measure P, proves continuity (hence measurability) of deltaChi2_2x2 and deltaChi2_3x3
+      (Delta chi^2 = chi^2(A_0) - inf_{A in I} chi^2(A)), nonnegativity when A_0 in I, and P(p_cal <=
+      alpha) <= ENNReal.ofReal alpha for y_0 + L z^(m).
+  - source: Theorem 5 Part 2(a) (exact generic piecewise-constant rank = B - 1 from DisjointBins, v3
+      lines 338–340)
+    lean: WeakLensingIACone.thm5_2a_generic
+    module: RegistryChallenge
+    status: proved
+    note: For B >= 2, unit-normalized DisjointBins (edge_0 > 0), edge B <= chi_max, and positive continuous
+      F on (0, infinity), derives nonzero foreground directions, exact rank B - 1, and excess choose(B
+      - 1, 2).
+  - source: Theorem 5 Part 2(b) (exact continuous-radial rank = 2B - 3 over all moment-integrable P,
+      v3 lines 348–352, 363–365)
+    lean: WeakLensingIACone.thm5_2b_exact_from_bins
+    module: RegistryChallenge
+    status: proved
+    note: For B >= 2, unit-normalized DisjointBins (edge_0 > 0), edge B <= chi_max, and positive continuous
+      F on (0, infinity), proves the span over all P with interval-integrable weighted 0th and 1st moments
+      equals giSpan with exact rank 2B - 3 and excess choose(B - 2, 2).
+  - source: Theorem 5 (real-space H^T u = v dual-cone embedding, v3 lines 357, 365)
+    lean: WeakLensingIACone.thm5_dual_realspace
+    module: RegistryChallenge
+    status: proved
+    note: For invertible L, auto-supported II/IIB columns (assumed vanishing on cross pairs), GI cross
+      parts in U, and cross-supported v in U^perp with H^T u = v, lifts to dual-feasible (c L^T u, 0)
+      in (3.4) with zero pairings on II, GI, IIB.
+  - source: Theorem 5 (non-injective real-space map H obstruction, v3 lines 357, 365)
+    lean: WeakLensingIACone.thm5_dual_realspace_obstruction
+    module: RegistryChallenge
+    status: proved
+    note: Proves non-injective H yields nonzero v outside range H^T, plus a concrete B = 3, D = 1, H
+      = 1^T off-diagonal nulling counterexample for every U of dimension <= 2.
+acknowledgements: Uses Mathlib v4.35.0 for EuclideanSpace, Matrix.PosSemidef and PosDef, Bochner and
+  interval integrals, Complex.besselJ, ProbabilityTheory.stdGaussian, iIndepFun and IdentDistrib, ConvexOn,
+  and finite-dimensional linear algebra (Submodule, Module.finrank, Matrix.rank). The Gaussian Lipschitz
+  concentration proof used in WeakLensingIACone/Proofs/GaussianConcentration/ is adapted under the Apache
+  License 2.0 from nitromannitol/Lattice-Probability (itself adapted from Leonardo Bonanno, leobon12/lean-formalizations).

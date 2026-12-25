@@ -2,3 +2,4 @@
 module
 
 public import WeakLensingIACone.Paper.Statements
+public import WeakLensingIACone.Paper.LiftStatements
