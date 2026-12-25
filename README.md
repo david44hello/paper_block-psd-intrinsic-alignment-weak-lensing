@@ -7,7 +7,7 @@
 **Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25325012  
 **Preprint (Hexagon):** https://hexagonmath.org/2612.04532
 
-This repository contains the manuscript, its LaTeX source, and the Lean 4 formalization (`lean/`, `comparator/`).
+This repository contains the manuscript, its LaTeX source, and the Lean 4 formalization (`lean/`).
 
 ## Summary
 
@@ -20,12 +20,15 @@ Weak-lensing surveys infer a matter-clustering amplitude `S_8` that lies `2–3�
 | `paper/block_psd_intrinsic_alignment_weak_lensing_v3.pdf` | Manuscript PDF (`v3`, 21 pages) |
 | `paper/block_psd_intrinsic_alignment_weak_lensing_v3.tex` | LaTeX source (`v3`) |
 | `lean/` | Lean 4 formalization, statement by statement in `lean/CLAIM_MAP.tsv` |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`; byte-identical to `v1`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/tree/main/lean (checked with `lake comparator` using `nanoda`). This development proves **62 mathematical declarations** across Theorems 1–5 of version 3 of the paper using only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and no cited-theorem hypotheses, each under the mathematical hypotheses stated in [`lean/RegistryChallenge.lean`](lean/RegistryChallenge.lean). In particular, Gaussian concentration for 1-Lipschitz functions (Borell–TIS) in `WeakLensingIACone.thm1_3_borellTIS` is proved directly from Mathlib `v4.35.0` via the Apache-2.0 Gaussian concentration modules in `lean/WeakLensingIACone/Proofs/GaussianConcentration/` (attributed in [`NOTICE`](NOTICE)). Scope exceptions and unformalized items (empirical Stage-III DES Y3 / KiDS-1000 / HSC Y1 / DES Y1 survey analyses, uncomposed Eq. `(2.3)` bridges, and asymptotic/post-theorem remarks) are listed in [`lean/README.md`](lean/README.md) and [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md).
+Lean 4 source: https://github.com/david44hello/paper_block-psd-intrinsic-alignment-weak-lensing/tree/main/lean (62 declarations checked with lake comparator and nanoda 0.4.32). All 62 compared declarations across Theorems 1–5 of version 3 are proved from Lean's three standard axioms alone, with no cited-theorem hypotheses, no custom axioms, and no native_decide, each under the mathematical hypotheses written in its statement in lean/RegistryChallenge.lean; in particular, Gaussian concentration for 1-Lipschitz functions (Borell–TIS) in WeakLensingIACone.thm1_3_borellTIS is proved directly from Mathlib v4.35.0 via the Apache-2.0 modules in lean/WeakLensingIACone/Proofs/GaussianConcentration/ (attributed in NOTICE). Not formalized: the shear spectra C_l^E, C_l^B of Eq. (2.3) and deriving from (2.3) the column vectors w_GG, w_GI, w_II, w_II^B and linear map pred (plus w* = L^{-T} u* in Theorem 1 Part 3); deriving Eq. (3.8) as an identity from the random field; deriving kernel reality and B-mode decoupling in general from statistical parity (for pure linear NLA C_{1delta} = C_2 = 0, gamma_B = 0 is derived directly in thm4_2a_tatt_continuum); open-neighborhood strict interiority for 3 x 3 TATT blocks (proved for 2 x 2 blocks in thm4_2a_interior); composing the standalone separation, CMB-linearity, II-diagonalization, and GI-span bridges into thm3_1_lowerWall (and defining C^gg), thm3_3a/thm3_3b, and thm5_dual/thm5_dual_realspace; the cited extended-Limber O((l + 1/2)^{-2}) asymptotic expansion in Theorem 4 Part 1; the unnumbered one-slice finer-grid remark and other post-theorem remarks; and all empirical Stage-III survey analyses in Sections 4–7 (DES Y3, KiDS-1000, HSC Y1, DES Y1) and Section 8 open questions / §8.3 inequality.
+
+Theorem numbers as in version 3 of the paper.
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_block-psd-intrinsic-alignment-weak-lensing/
 
 ## How to Verify
 
@@ -34,14 +37,13 @@ From the repository root:
 ```bash
 sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
 (cd lean && bash scripts/check.sh)
+(cd lean && lake comparator --config=comparator.json)
 ```
-
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
 
 ## License
 
 - Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- Lean 4 formalization companion and repository documentation (`lean/` and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
