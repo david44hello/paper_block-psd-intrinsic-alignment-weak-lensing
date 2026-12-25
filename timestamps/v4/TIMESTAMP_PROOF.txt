@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-25 20:15:27 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 8dd13859d1092c9d0a6135405fde1cf40759748f28a8a05ad869c3fac91786f5
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-25 20:15:21 UTC (signed by DigiCert, serial 0xE0AB8E90136EDA4BF422F5E46C682A0C; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-25 20:15 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981597 at 2026-12-25 20:43:43 UTC (block hash 00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 8dd13859d1092c9d0a6135405fde1cf40759748f28a8a05ad869c3fac91786f5) at 2026-12-25 20:15:21 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): block_psd_intrinsic_alignment_weak_lensing_v4.pdf.tsr certifies block_psd_intrinsic_alignment_weak_lensing_v4.pdf (SHA-256 d1da76221ecd402d0df70afb61e60ab24d3b56098b7c08a43ce784c50c8d5153) at 2026-12-25 20:15:21 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 8dd13859d1092c9d0a6135405fde1cf40759748f28a8a05ad869c3fac91786f5) — Pending Bitcoin confirmation — submitted 2026-12-25 20:15 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): block_psd_intrinsic_alignment_weak_lensing_v4.pdf.ots certifies block_psd_intrinsic_alignment_weak_lensing_v4.pdf (SHA-256 d1da76221ecd402d0df70afb61e60ab24d3b56098b7c08a43ce784c50c8d5153) — Pending Bitcoin confirmation — submitted 2026-12-25 20:15 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 8dd13859d1092c9d0a6135405fde1cf40759748f28a8a05ad869c3fac91786f5) — Confirmed in Bitcoin block #981597 at 2026-12-25 20:43:43 UTC (block 00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b).
+- OpenTimestamps (.ots): block_psd_intrinsic_alignment_weak_lensing_v4.pdf.ots certifies block_psd_intrinsic_alignment_weak_lensing_v4.pdf (SHA-256 d1da76221ecd402d0df70afb61e60ab24d3b56098b7c08a43ce784c50c8d5153) — Confirmed in Bitcoin block #981597 at 2026-12-25 20:43:43 UTC (block 00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
