@@ -175,13 +175,20 @@ related_formalizations:
     vendored under WeakLensingIACone/Proofs/GaussianConcentration/ to prove Borell–TIS from Mathlib.
 status:
   scope: All 62 distinct declarations in comparator.json are compared directly across Theorems 1–5 and
-    proved from Mathlib v4.35.0 using only Lean's three standard axioms and no cited-theorem hypotheses.
-    The proof library and RegistrySolution.lean contain zero proof openings. RegistryChallenge.lean
-    imports only Mathlib, contains 62 intentional proof openings (one per compared theorem), and spans
-    979 lines and 71366 bytes (within the 1,000-line and 100 KiB source limits). Deriving Eq. (3.8)
-    from the random field, statistical parity, composing the standalone bridges, the cited extended-Limber
-    O((l + 1/2)^(-2)) asymptotic expansion, post-theorem remarks, empirical survey analyses in Sections
-    4–7, and Section 8 open questions / §8.3 inequality remain outside Lean.
+    proved from Mathlib v4.35.0 using only Lean's three standard axioms and no cited-theorem hypotheses,
+    in the abstract forms stated in RegistryChallenge.lean. Several statements in Theorems 3 and 5
+    (thm3_1_lowerWall, thm3_3a/thm3_3b, thm5_dual/thm5_dual_realspace) take abstract linear-map,
+    row/column-identification, or fiducial premises not tied to the concrete physical design, and
+    standalone bridge lemmas do not supply those premises inside those statements; thm1_2_invariance_obs
+    covers finite weighted J_0/J_4 Hankel sums rather than unrestricted continuous radial integrals;
+    and thm4_2a_tatt_continuum models real-valued fields on a finite radial grid rather than the
+    complex Fourier-mode model. The proof library and RegistrySolution.lean contain zero proof openings.
+    RegistryChallenge.lean imports only Mathlib, contains 62 intentional proof openings (one per
+    compared theorem), and spans 979 lines and 71366 bytes (within the 1,000-line and 100 KiB source
+    limits). Deriving Eq. (3.8) from the random field, statistical parity, composing the standalone
+    bridges, the cited extended-Limber O((l + 1/2)^(-2)) asymptotic expansion, post-theorem remarks,
+    empirical survey analyses in Sections 4–7, and Section 8 open questions / §8.3 inequality remain
+    outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -407,15 +414,18 @@ alignment:
     lean: WeakLensingIACone.thm3_3a
     module: RegistryChallenge
     status: proved
-    note: For Sig.PosDef and A > 0, assuming feasible predictions on S_kappa equal A * y_fid (h_kappa),
-      the marginal quadratic form on S_kappa bounds chi2Prof(A) from below.
+    note: For Sig.PosDef and A > 0, for an abstract linear map pred and independent fiducial vector
+      y_fid assuming feasible predictions on S_kappa equal A * y_fid (h_kappa; standalone thm3_3_cmb_linear
+      does not supply h_kappa inside this bound), the marginal quadratic form on S_kappa bounds chi2Prof(A)
+      from below.
   - source: Theorem 3 Part 3(b) (additive CMB-lensing bound (3.7b), v3 lines 252–253, 266)
     lean: WeakLensingIACone.thm3_3b
     module: RegistryChallenge
     status: proved
-    note: For Sig.PosDef, A > 0, h_kappa on S_kappa, disjoint S3 and S_kappa, and zero cross-covariance
-      between S3 and S_kappa, proves chi2Prof(S3) + marginal quadratic form(S_kappa) <= chi2Prof(A)
-      for the infimum profiles.
+    note: For Sig.PosDef, A > 0, an abstract linear map pred and independent fiducial vector y_fid
+      assuming h_kappa on S_kappa (standalone thm3_3_cmb_linear does not supply h_kappa inside this
+      bound), disjoint S3 and S_kappa, and zero cross-covariance between S3 and S_kappa, proves chi2Prof(S3)
+      + marginal quadratic form(S_kappa) <= chi2Prof(A) for the infimum profiles.
   - source: Theorem 4 Part 1 & Part 2(a) (finite-grid block-kernel PSD and TATT inclusion, v3 lines
       282, 294)
     lean: WeakLensingIACone.thm4_1_kernel_psd

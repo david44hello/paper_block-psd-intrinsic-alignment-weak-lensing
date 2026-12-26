@@ -7,9 +7,13 @@ Clumpiness Range Narrows Without Guessing How Galaxies Behave* (version 3,
 and Mathlib `v4.35.0` using only Lean's three standard axioms and no cited-theorem hypotheses,
 each under the mathematical hypotheses written in `RegistryChallenge.lean`.
 
-The comments above the compared theorems name all hypotheses. All other comments of the library,
-also those at the head of a file, are short descriptions. They do not always repeat each
-hypothesis. What is proved is the Lean statement below the comment.
+The Lean type signatures in `RegistryChallenge.lean` name all hypotheses. Comments above declarations
+and at the head of a file (including comments in `RegistryChallenge.lean` and `LiftStatements.lean`)
+are short descriptions and do not always repeat every hypothesis; in particular, `thm5_dual_realspace`
+assumes the same supplied column span and auto-support conditions as `thm5_dual`, and standalone bridge
+lemmas (`thm3_1_separation_ggamma`, `thm3_3_cmb_linear`, `thm5_1_II_diag`, `thm5_2b_rank`) do not supply
+the abstract map, row, fiducial, or column premises of `thm3_1_lowerWall`, `thm3_3a`/`thm3_3b`, or
+`thm5_dual`/`thm5_dual_realspace`. What is proved is the Lean statement below the comment.
 
 ## Conventions and normalizations
 
@@ -63,7 +67,8 @@ hypothesis. What is proved is the Lean statement below the comment.
   measurable nonnegative integrable `Pdd` carried by `[a, c]`, single- and multi-multipole
   matter-power and bounded measurable baryonic-suppression invariance (`0 ≤ S ≤ M`), including
   finite weighted `J_0`/`J_4` Hankel sums over finitely many multipoles
-  (`hankelObs (pureShearHankelWeight ...)`).
+  (`hankelObs (pureShearHankelWeight ...)`). Unrestricted continuous radial Hankel integrals are
+  not constructed.
 - `thm1_3_farkas`, `thm1_3_attained`, `thm1_3_sigma`, `thm1_3_borellTIS`, `thm1_3_delta_le`:
   Farkas–Moreau duality `(3.1)`, attainment of primal and dual optima, whitened-to-covariance
   equivalence, Gaussian tail concentration `(3.2)` for `a_0 ≥ 0`, `t > 0` via
@@ -93,8 +98,10 @@ hypothesis. What is proved is the Lean statement below the comment.
   `1`-indexed `(m_33, m_23)`, and `3 × 3` conic weak duality with primal–dual attainment certificate.
 - `thm3_3_cmb_linear`, `thm3_3a`, `thm3_3b`: standalone `n_κ ≡ 0` CMB-lensing linearity in
   `Blocks3 K` with `C_kk = A C_kk^fid` under five interval-integrability hypotheses, plus the
-  `6 × 2pt` Schur lower bounds `(3.7a)`–`(3.7b)` (`Sig.PosDef`, `A > 0`, assuming `h_κ` on `S_κ`,
-  and disjoint `S_3, S_κ` with zero cross-covariance for `(3.7b)`).
+  `6 × 2pt` Schur lower bounds `(3.7a)`–`(3.7b)` (`Sig.PosDef`, `A > 0`, for an abstract linear map
+  `pred` and independent fiducial vector `y_fid`, assuming `h_κ` on `S_κ`, and disjoint `S_3, S_κ`
+  with zero cross-covariance for `(3.7b)`; standalone `thm3_3_cmb_linear` constructs one
+  three-coordinate map and does not supply `h_κ` for every selected coordinate inside `thm3_3a`/`thm3_3b`).
 
 ### Theorem 4 (13 declarations)
 - `thm4_1_kernel_psd`, `thm4_1_congruence`, `thm4_1_continuous_eq38`, `thm4_1_curved_sky_kernels`:
@@ -104,7 +111,8 @@ hypothesis. What is proved is the Lean statement below the comment.
   `L²(P)`, and specialization to `curvedSkyTransfer` combining `sphericalBessel`,
   `spin2GradKernel`, and `tattHelicityKernel` (`h = 0, 1, 2`) for every `ℓ ≥ 2`.
 - `thm4_2a_tatt_continuum`, `thm4_2a_nla`, `thm4_2a_interior`, `thm4_2a_coherent`: for
-  real-valued fields `δ, δ_m, δ_g, s` on a finite radial grid `Fin R` (no wavenumber `k`),
+  real-valued fields `δ, δ_m, δ_g, s` on a finite radial grid `Fin R` (no wavenumber `k`; not
+  identified with the complex Fourier-mode TATT model),
   symmetric traceless `tattTensor` with concrete sky-plane spin-2 projections `skyProjE`/`skyProjB`,
   unnormalized `L²(P)` PSD Gram kernels for square-integrable fields, pure linear-NLA boundary
   (`γ_E = (C_1 (k̂·e₁)²/2) δ_m`, `γ_B = 0`, `det = 0`, `P_II^B = 0`, rank `1` when
@@ -136,9 +144,11 @@ hypothesis. What is proved is the Lean statement below the comment.
   `S = giSpan` with rank `2B - 3` and excess `(B - 2 choose 2)` over all moment-integrable `P`
   from `DisjointBins`, positive continuous `F` on `(0, ∞)`, `edge B ≤ χ_max`, and `B ≥ 2`.
 - `thm5_dual`, `thm5_dual_realspace`, `thm5_dual_realspace_obstruction`: geometric-nulling
-  dual-cone embedding in `(3.4)` for angular and real-space (`Hᵀ u = v`) designs (for invertible
-  `L`, assuming auto-supported `II`/`II^B` columns and `GI` cross parts in `U`), plus the
-  non-injective `H` obstruction (concrete `B = 3, D = 1, H = 1ᵀ` counterexample for `dim U ≤ 2`).
+  dual-cone embedding in `(3.4)` for abstract angular and real-space (`Hᵀ u = v`) designs (for
+  invertible `L`, taking supplied auto-supported `II`/`II^B` columns and `GI` cross parts in `U`
+  as hypotheses, without identifying those arrays with the integral and rank constructions of
+  `thm5_1_II_diag`/`thm5_2b_rank`), plus the non-injective `H` obstruction (concrete `B = 3, D = 1,
+  H = 1ᵀ` counterexample for `dim U ≤ 2`).
 
 ## Not formalized
 
